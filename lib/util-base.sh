@@ -32,7 +32,7 @@ enable_services() {
         # Enable services in the chosen profile
         echo "Enabling services"
             eval $(grep -e "enable_systemd=" $profile | sed 's/# //g')
-            echo "${enable_systemd[@]}" | xargs -n1 > /tmp/.services
+            echo "${^enable_systemd[@]}" | xargs -n1 > /tmp/.services
             echo /mnt/usr/lib/systemd/system/* | xargs -n1 | cut -d/ -f7 | sed 's/.service//g' > /tmp/.available_services
             grep -f /tmp/.available_services /tmp/.services > /tmp/.fix && mv /tmp/.fix /tmp/.services
             arch_chroot "systemctl enable $(cat /tmp/.services)" 2>$ERR
