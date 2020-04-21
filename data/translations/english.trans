@@ -479,7 +479,7 @@ _InstMulCustBody="Enter the (exact) names of packages to be installed from the M
 
 # Main Menu
 _MMTitle="Main Menu"
-_MMBody="Steps should be followed IN ORDER. Once complete, select 'Done' to finalise the installation."
+_MMBody="Steps should be followed IN ORDER. Once complete, select 'Done' to finalize the installation."
 _MMNewBody="After mounting the partitions in the preparation section, select your installation type. If you are unsure, choose Desktop System for a default Manjaro installation."
 
 # Final Check
