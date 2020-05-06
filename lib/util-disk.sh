@@ -661,7 +661,7 @@ luks_open() {
 
 luks_password() {
     luks_get_password
-    while [[ $PASSWD != $PASSWD2 ]]; do
+    while [[ "$PASSWD" != "$PASSWD2" ]]; do
         DIALOG " $_ErrTitle " --msgbox "\n$_PassErrBody\n " 0 0
         luks_get_password
     done
