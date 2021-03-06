@@ -569,7 +569,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
 install_refind() {
     DIALOG " $_InstUefiBtTitle " --yesno "\n$_InstRefindBody\n " 0 0 || return 0
     clear
-    inst_needed refind-efi
+    inst_needed refind
     inst_needed refind-drivers
     # Check if the volume is removable. If so, install all drivers
     root_name=$(mount | awk '/\/mnt / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
