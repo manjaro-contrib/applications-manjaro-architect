@@ -7,7 +7,7 @@ pkgver=0.7.4.r78.g86f8c83
 pkgrel=1
 pkgdesc="Manjaro CLI net-installer, forked from the Archlinux Architect"
 arch=(any)
-url="https://github.com/Chrysostomus/$pkgbase"
+url="https://gitlab.manjaro.org/applications/$pkgbase"
 license=(GPL2)
 depends=('bash'
          'dialog')
