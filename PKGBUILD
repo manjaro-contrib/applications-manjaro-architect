@@ -3,7 +3,7 @@
 
 pkgbase=manjaro-architect
 pkgname=('manjaro-architect' 'manjaro-architect-launcher')
-pkgver=0.7.4.r78.g86f8c83
+pkgver=0.9.34.r4.gd24fd1f
 pkgrel=1
 pkgdesc="Manjaro CLI net-installer, forked from the Archlinux Architect"
 arch=(any)
@@ -14,7 +14,9 @@ depends=('bash'
 makedepends=('git')
 optdepends=('maia-console'
             'terminus-font')
-source=("git+$url.git#branch=master")
+# Testing Branch
+source=("git+$url.git#branch=maintainance")
+#source=("git+$url.git#branch=master")
 md5sums=('SKIP')
 
 pkgver() {
