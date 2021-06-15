@@ -78,7 +78,7 @@ wpa_supplicant
 tar
 texinfo
 usbutils
-util-linux
+util-linux-libs
 which
 xfsprogs
 zd1211-firmware
