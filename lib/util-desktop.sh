@@ -554,7 +554,7 @@ setup_modules() {
 
     if systemd-detect-virt | grep -q "oracle"; then
          # For virtualbox
-         echo "KERNEL-virtualbox-host-modules" >> /tmp/.modules
+         echo "KERNEL-virtualbox-guest-modules" >> /tmp/.modules
     fi 
 
     if dmidecode -t system | grep -q -i "ThinkPad"; then
