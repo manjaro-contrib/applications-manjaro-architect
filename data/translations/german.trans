@@ -296,7 +296,7 @@ _FormUefiBody="Die UEFI-Partition"
 _FormUefiBody2="ist bereits formatiert.\n\nUmformatieren? Das wird ALLE Daten, die auf dieser sich bereits befinden, löschen."
 
 # UEFI Mountpoint
-_MntUefiBody="UEFI-Mountpoint auswählen.\n\n
+_MntUefiBody="UEFI-Einhängepunkt auswählen.\n\n
 /boot/efi wird für Dualboot-Systeme empfohlen.\n
 /boot wird für systemd-boot benötigt."
 _MntUefiCrypt="UEFI-Einhängepunkt auswählen.\n\n
