@@ -1,6 +1,6 @@
 ##
-## 							
-## Danish Translation File		
+##
+## Danish Translation File
 ## Translated by Frede Hundewadt (26-Apr-2016)
 ## Revised by Frede Hundewadt (21-Feb-2017)
 ## Revised by Frede Hundewadt (21-July-2017)
@@ -249,7 +249,7 @@ _NUsrErrTitle="Fejl ved Brugernavn"
 _NUsrErrBody="Et ugyldig brugernavn er indtastet.\n Indtast et andet navn."
 
 # Set User
-_PassNUsrBody="Indtast adgangskode for" 
+_PassNUsrBody="Indtast adgangskode for"
 _NUsrSetBody="Opretter bruger og tilknytter grupper..."
 _DefShell="Vælg det ønskede skal program."
 
@@ -494,7 +494,7 @@ _UserCheck="Bruger konto er ikke oprettet"
 
 # Close Installer
 _CloseInstBody="Afslut installation?"
-_LogInfo="Vil du gemme installations-loggen på det installerede system?\nDen vil blive kopieret til" 
+_LogInfo="Vil du gemme installations-loggen på det installerede system?\nDen vil blive kopieret til"
 
 # Chroot
 _ChrootReturn="\nDu vil nu chroot'e ind i det installerede system. Du kan ændre og tilpasse det næsten som det var startede system.\n\nTast \"exit\" for at afslutte chroot og \"fg\" for at komme tilbage til installation.\n "
@@ -529,8 +529,8 @@ _RmPkgsMsg="Search packages by typing their name.
 Press tab to select multiple packages" # translate me !
 _RmPkgsPrmpt="Pakke som skal fjernes"
 _AddPkgsPrmpt="Pakke"
-_AddPkgs="Choose any extra packages you would like to add. 
-Search packages by typing their name. 
+_AddPkgs="Choose any extra packages you would like to add.
+Search packages by typing their name.
 Press tab to select multiple packages and proceed with Enter." # translate me !
 
 #Extra

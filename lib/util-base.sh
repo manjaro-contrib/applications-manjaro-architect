@@ -11,7 +11,7 @@
 # or modify it as you wish.
 
 setup_profiles() {
-    # setup profiles with either git 
+    # setup profiles with either git
     PROFILES="$DATADIR/profiles"
     clear
     # install git if not already installed
@@ -109,11 +109,11 @@ filter_packages() {
     if [[ -e /mnt/.desktop ]]; then
         cat "$pkgs_src" /mnt/.desktop >> $pkgs_target 2>$ERR
         check_for_error "$FUNCNAME" $?
-    else 
+    else
         cat "$pkgs_src" >> $pkgs_target 2>$ERR
-        check_for_error "$FUNCNAME" $?  
+        check_for_error "$FUNCNAME" $?
     fi
-    
+
     # Remove any packages tagged with >openrc and remove >systemd tags
     sed -i '/>openrc/d' $pkgs_target
     sed -i 's/>systemd //g' $pkgs_target
@@ -170,10 +170,10 @@ filter_packages() {
     sed -i 's/>manjaro //g' $pkgs_target
 
     # Does the system have a battery?
-    if [[ -z "$(echo /sys/class/power_supply/BAT*)" ]]; then 
+    if [[ -z "$(echo /sys/class/power_supply/BAT*)" ]]; then
         # No battery was detected. Remove TLP
         sed -i '/tlp/d' $pkgs_target
-    fi  
+    fi
     # Remove commented lines
     # remove everything except the first word of every lines
     sed -i 's/\s.*$//' $pkgs_target
@@ -278,10 +278,10 @@ install_base() {
     # copy keymap and consolefont settings to target
     echo -e "KEYMAP=$(ini linux.keymap)\nFONT=$(ini linux.font)" > ${MOUNTPOINT}/etc/vconsole.conf
     check_for_error "configure vconsole"
-    
+
     # mkinitcpio handling for specific filesystems
     case $(findmnt -ln -o FSTYPE ${MOUNTPOINT}) in
-        btrfs)  
+        btrfs)
             BTRFS_ROOT=1
             sed -e '/^HOOKS=/s/\ fsck//g' -e '/^MODULES=/s/"$/ btrfs"/g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
             check_for_error "root on btrfs volume. Amend mkinitcpio."
@@ -305,24 +305,24 @@ install_base() {
 
             ;;
     esac
-    
-    
+
+
     # check to see if raid is needed for boot
     # if mount point is on raid then it is needed
     if [[ $(lsblk -lno TYPE,MOUNTPOINT | grep -E "raid.*${MOUNTPOINT}" | wc -l)> 0 ]]; then
         raid_needed=true
-        
+
     # put all the lines of lsblk, before the mountpoint, into an array
     # iterate through the array backwards util a partition is reached
-    # if raid was involved anywere between the mountpoint and partition, 
+    # if raid was involved anywere between the mountpoint and partition,
     # then inital ramdisk configuration for raid is need
     else
-    
+
         old_ifs="$IFS"
         IFS=$'\n'
         lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed  "/\/${MOUNTPOINT:1}$/q"))
         IFS="$old_ifs"
-        
+
         for (( i=${#lsblk_lines[@]}-1 ; i>=0 ; i-- )) ; do
             if [[ $(echo ${lsblk_lines[i]} | grep "^lvm" | wc -l) > 0 ]]; then
                     sed -i '/lvm2/b; s/\<block\>/& lvm2/' ${MOUNTPOINT}/etc/mkinitcpio.conf
@@ -343,17 +343,17 @@ install_base() {
                     break
             fi
         done
-        
+
     fi
-    
-    
+
+
     # add mkinitcpio raid binary and hook, if root partition is on raid
     if [ "$raid_needed" = true ]; then
 
         # auto assemble raid
         mdadm --detail --scan >> ${MOUNTPOINT}/etc/mdadm.conf
-        
-        # add raid initramfs hook 
+
+        # add raid initramfs hook
         sed -i 's/\<block\>/& mdadm_udev/' ${MOUNTPOINT}/etc/mkinitcpio.conf
         binaries_line_number=$(grep -n "^BINARIES=(" ${MOUNTPOINT}/etc/mkinitcpio.conf | cut -f1 -d':')
         sed -i "${binaries_line_number}s/^\(.\{10\}\)/\1mdmon/" ${MOUNTPOINT}/etc/mkinitcpio.conf
@@ -361,10 +361,10 @@ install_base() {
         # get newest kernel and initramfs
         newest_kernel=$(ls ${MOUNTPOINT}/lib/modules | grep '^[0-9]' | sort | tail -n 1)
         newest_initramfs=$(ls ${MOUNTPOINT}/boot | grep "initramfs" | grep -v "fallback"| sort | tail -n 1)
-        
+
         # initramfs needs to be recomiled with raid support
         manjaro-chroot ${MOUNTPOINT} mkinitcpio -c /etc/mkinitcpio.conf -g /boot/${newest_initramfs} -k ${newest_kernel}
-    
+
     fi
 
     recheck_luks
@@ -420,17 +420,17 @@ install_bootloader() {
     else
         HIGHLIGHT_SUB=2
     fi
-    
+
     # put all the lines of lsblk, before the mountpoint, into an array
     # iterate through the array backwards util a partition is reached
-    # if luks and raid was involved anywere between the mountpoint and partition, 
+    # if luks and raid was involved anywere between the mountpoint and partition,
     # then grub configuration for raid and luks is needed
-    
+
     old_ifs="$IFS"
     IFS=$'\n'
     lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed  "/\/${MOUNTPOINT:1}$/q"))
     IFS="$old_ifs"
-        
+
     for (( i=${#lsblk_lines[@]}-1 ; i>=0 ; i-- )) ; do
         if [[ $(echo ${lsblk_lines[i]} | grep "^crypt" | wc -l) > 0 ]]; then
                 luks_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
@@ -446,13 +446,13 @@ install_bootloader() {
                 break
         fi
     done
-    
+
     # update grub for luks if needed
     if [ "$luks_needed" = true ] && [ "$raid_needed" = true ]; then
         sed -i "s/^GRUB_CMDLINE_LINUX=\"\"/GRUB_CMDLINE_LINUX=\"cryptdevice=\/dev\/md\/${raid_device_name}:${luks_device_name}\"/g" ${MOUNTPOINT}/etc/default/grub
         manjaro-chroot ${MOUNTPOINT} update-grub
     fi
-    
+
 }
 
 uefi_bootloader() {
@@ -463,7 +463,7 @@ uefi_bootloader() {
       "1" "grub" \
       "2" "refind" \
       "3" "systemd-boot" 2>/tmp/.bootloader
- 
+
         case $(cat /tmp/.bootloader) in
         "1") install_grub_uefi
             ;;
@@ -483,17 +483,17 @@ install_grub_uefi() {
     else
         bootid="manjaro"
     fi
-    
+
     clear
     mkdir /mnt/hostlvm
     mount --bind /run/lvm /mnt/hostlvm
-    
+
     # if root is encrypted, amend /etc/default/grub
     root_name=$(mount | awk '/\/mnt / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
     root_device=$(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/$root_name/,/disk/p" | awk '/disk/ {print $1}')
     root_part=$(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/$root_name/,/part/p" | awk '/part/ {print $1}' | tr -cd '[:alnum:]')
     boot_encrypted_setting
-    
+
     # grub config changes for zfs root
     if [ $(findmnt -ln -o FSTYPE ${MOUNTPOINT}) == "zfs" ]; then
         # zfs needs ZPOOL_VDEV_NAME_PATH set to properly find the device
@@ -527,12 +527,12 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
     if [[ "$(cat /sys/block/${root_device}/removable)" == 1 ]]; then
         sed -e '/^grub-install /s/$/ --removable/g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
     fi
-    # If the root is on btrfs-subvolume, amend grub installation 
-    if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then 
+    # If the root is on btrfs-subvolume, amend grub installation
+    if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then
         sed -e 's/ grub-btrfs//g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
     fi
     # If encryption used amend grub
-    if [[ $(cat /tmp/.luks_dev) != "" ]]; then 
+    if [[ $(cat /tmp/.luks_dev) != "" ]]; then
         sed -i '/noconfirm grub-theme-manjaro/d' ${MOUNTPOINT}/usr/bin/grub_installer.sh
         echo "sed -i \"s~GRUB_CMDLINE_LINUX=.*~GRUB_CMDLINE_LINUX=\\\""$(cat /tmp/.luks_dev | awk '{print $1}')\\\"~g\"" /etc/default/grub" >> ${MOUNTPOINT}/usr/bin/grub_installer.sh && echo "adding kernel parameter $(cat /tmp/.luks_dev)"
         echo "pacman -S --noconfirm grub-theme-manjaro" >> ${MOUNTPOINT}/usr/bin/grub_installer.sh
@@ -549,7 +549,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
     rmdir /mnt/hostlvm
     # the grub_installer is no longer needed
     [[ -f ${MOUNTPOINT}/usr/bin/grub_installer.sh ]] && rm ${MOUNTPOINT}/usr/bin/grub_installer.sh
-            
+
     # Ask if user wishes to set Grub as the default bootloader and act accordingly
     DIALOG " $_InstUefiBtTitle " --yesno "\n$_SetBootDefBody ${UEFI_MOUNT}/EFI/boot $_SetBootDefBody2\n " 0 0
     if [[ $? -eq 0 ]]; then
@@ -572,17 +572,17 @@ install_refind() {
     root_name=$(mount | awk '/\/mnt / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
     root_device=$(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/$root_name/,/disk/p" | awk '/disk/ {print $1}')
     # Clean the configuration in case there is previous one because the configuration part is not idempotent
-    [[ -e "/mnt/boot/refind_linux.conf" ]] && rm /mnt/boot/refind_linux.conf  
-    ## install refind 
+    [[ -e "/mnt/boot/refind_linux.conf" ]] && rm /mnt/boot/refind_linux.conf
+    ## install refind
     if [[ "$(cat /sys/block/${root_device}/removable)" == 1 ]]; then
         refind-install --root /mnt --alldrivers --yes 2>$ERR
         check_for_error "refind-install --root /mnt --alldrivers --yes" $?
         # Remove autodetect hook
-        sed -i -e '/^HOOKS=/s/\ autodetect//g' /mnt/etc/mkinitcpio.conf 
+        sed -i -e '/^HOOKS=/s/\ autodetect//g' /mnt/etc/mkinitcpio.conf
     elif [[ $LUKS == 1 ]]; then
         refind-install --root /mnt --alldrivers --yes 2>$ERR
         check_for_error "refind-install --root /mnt --alldrivers --yes" $?
-    else 
+    else
         refind-install --root /mnt 2>$ERR
         check_for_error "refind-install --root /mnt" $?
     fi
@@ -596,10 +596,10 @@ install_refind() {
     # Mount as rw
     #sed -i 's/ro\ /rw\ \ /g' /mnt/boot/refind_linux.conf
 
-    # Boot in graphics mode 
+    # Boot in graphics mode
     sed -i -e '/use_graphics_for/ s/^#*//' ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/refind.conf
     # Set appropriate rootflags if installed on btrs subvolume
-    if $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then 
+    if $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then
         rootflag="rootflags=$(mount | awk '$3 == "/mnt" {print $6}' | sed 's/^.*subvol=/subvol=/' | sed -e 's/,.*$/,/p' | sed 's/)//g')"
         sed -i "s|\"$|\ $rootflag\"|g" /mnt/boot/refind_linux.conf
     fi
@@ -643,8 +643,8 @@ install_refind() {
             sed -i "s|\"$| initrd=/boot/${UCODE}.img initrd=/boot/initramfs-%v.img\"|g" /mnt/boot/refind_linux.conf
         fi
     fi
-    
-    basestrap ${MOUNTPOINT} refind-theme-maia 
+
+    basestrap ${MOUNTPOINT} refind-theme-maia
     DIALOG " $_InstUefiBtTitle " --infobox "\n$_RefindReady\n " 0 0
     sleep 2
 }
@@ -701,7 +701,7 @@ bios_bootloader() {
                 [[ $(findmnt -no FSTYPE ${MOUNTPOINT}) == "btrfs" ]] && \
                   sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
 
-                # Same setting is needed for LVM 
+                # Same setting is needed for LVM
                 [[ LVM == 1 ]] && \
                   sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
 
@@ -730,12 +730,12 @@ findmnt | awk '/^\/ / {print $3}' | grep -q btrfs && sed -e '/GRUB_SAVEDEFAULT/ 
 grub-install --target=i386-pc --recheck $DEVICE
 pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
-                # If the root is on btrfs-subvolume, amend grub installation 
-                if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then 
+                # If the root is on btrfs-subvolume, amend grub installation
+                if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then
                     sed -e 's/ grub-btrfs//g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
                 # If encryption used amend grub
-                if [[ $(cat /tmp/.luks_dev) != "" ]]; then 
+                if [[ $(cat /tmp/.luks_dev) != "" ]]; then
                     sed -i '/noconfirm grub-theme-manjaro/d' ${MOUNTPOINT}/usr/bin/grub_installer.sh
                     echo "sed -i \"s~GRUB_CMDLINE_LINUX=.*~GRUB_CMDLINE_LINUX=\\\""$(cat /tmp/.luks_dev | awk '{print $1}')\\\"~g\"" /etc/default/grub" >> ${MOUNTPOINT}/usr/bin/grub_installer.sh && echo "adding kernel parameter $(cat /tmp/.luks_dev)"
                     echo "pacman -S --noconfirm grub-theme-manjaro" >> ${MOUNTPOINT}/usr/bin/grub_installer.sh
@@ -747,11 +747,11 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
                 fi
 
                 # Remove os-prober if not selected
-                if ! cat ${PACKAGES} | grep -q os-prober ; then 
+                if ! cat ${PACKAGES} | grep -q os-prober ; then
                     sed -e 's/ os-prober//g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
                 [[ -f ${MOUNTPOINT}/usr/bin/grub_installer.sh ]] && chmod a+x ${MOUNTPOINT}/usr/bin/grub_installer.sh
-             
+
                 DIALOG " $_InstGrub " --infobox "\n$_PlsWaitBody\n " 0 0
                 dd if=/dev/zero of=$DEVICE seek=1 count=2047
                 mkdir /mnt/hostlvm
@@ -828,12 +828,12 @@ setup_luks_keyfile() {
         # Add keyfile to initcpio
         grep -q '/crypto_keyfile.bin' /mnt/etc/mkinitcpio.conf || sed -i '/FILES/ s~)~/crypto_keyfile.bin)~' /mnt/etc/mkinitcpio.conf && echo "Adding keyfile to the initcpio"
         arch_chroot "mkinitcpio -P"
-    fi    
+    fi
 }
 
 boot_encrypted_setting() {
     fde=false
-    # Check if there is separate /boot partition 
+    # Check if there is separate /boot partition
     if [[ $(lsblk | grep "/mnt/boot$") == "" ]]; then
         #There is no separate /boot parition
         root_name=$(mount | awk '/\/mnt / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
@@ -871,7 +871,7 @@ boot_encrypted_setting() {
 }
 
 recheck_luks() {
-    # Check if there is separate encrypted /boot partition 
+    # Check if there is separate encrypted /boot partition
     if $(lsblk | grep '/mnt/boot' | grep -q 'crypt' ); then
         LUKS=1
     # Check if root is encrypted and there is no separate /boot
@@ -920,7 +920,7 @@ set_locale() {
         LOCALES="${LOCALES} ${i} -"
     done
 
-    # Set the system language 
+    # Set the system language
     DIALOG " $_ConfBseSysLang " --default-item "${CURR_LOCALE}" --menu "\n$_langBody\n " 0 0 12 ${LOCALES} 2>${ANSWER} || return 0
 
     LOCALE=$(cat ${ANSWER})

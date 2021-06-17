@@ -1,7 +1,7 @@
 ##
-## 							
-## English Translation File		
-##								
+##
+## English Translation File
+##
 ##
 ## Written by Carl Duff (15-Feb-2016)
 ##
@@ -246,7 +246,7 @@ _NUsrErrTitle="User Name Error"
 _NUsrErrBody="An incorrect user name was entered. Please try again."
 
 # Set User
-_PassNUsrBody="Enter password for" 
+_PassNUsrBody="Enter password for"
 _NUsrSetBody="Creating User and setting groups..."
 _DefShell="Choose the default shell."
 

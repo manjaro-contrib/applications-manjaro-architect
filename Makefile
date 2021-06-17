@@ -24,7 +24,7 @@ LISTS = \
 	data/package-lists/base-openrc-manjaro \
 	data/package-lists/base-systemd-manjaro \
 	data/package-lists/input-drivers
-	
+
 LANG = \
 	data/translations/danish.trans \
 	data/translations/dutch.trans \
@@ -80,19 +80,19 @@ install:
 
 	install -dm0755 $(DESTDIR)$(PREFIX)$(DATADIR)/package-lists
 	install -m0644 ${LISTS} $(DESTDIR)$(PREFIX)$(DATADIR)/package-lists
-	
+
 	install -dm0755 $(DESTDIR)$(PREFIX)$(DATADIR)/translations
 	install -m0644 ${LANG} $(DESTDIR)$(PREFIX)$(DATADIR)/translations
 
 	install -dm0755 $(DESTDIR)$(PREFIX)/share/icons/hicolor/48x48/apps
 	install -m0644 ${ICONS} $(DESTDIR)$(PREFIX)/share/icons/hicolor/48x48/apps
-	
+
 	install -dm0755 $(DESTDIR)$(PREFIX)/share/applications
 	install -m0644 ${LAUNCHER} $(DESTDIR)$(PREFIX)/share/applications
-	
+
 	install -dm0755 $(DESTDIR)$(PREFIX)$(DATADIR)
 	install -m0644 ${DIALOGRC} $(DESTDIR)$(PREFIX)$(DATADIR)
-	
+
 	install -dm0755 $(DESTDIR)/etc/skel/.config/autostart
 	install -m0644 ${LIVE} $(DESTDIR)/etc/skel/.config/autostart
 

@@ -1,7 +1,7 @@
 ##
-## 							
-## Turkish Translation File		
-##								
+##
+## Turkish Translation File
+##
 ##
 ## Written by Oguz Kagan EREN Started at (5-Jan-2018)
 ##
@@ -198,7 +198,7 @@ _NUsrErrTitle="Kullanıcı Adı Hatası"
 _NUsrErrBody="Yanlış bir kullanıcı adı girildi. Lütfen tekrar deneyin."
 
 # Set User
-_PassNUsrBody="Şifre giriniz" 
+_PassNUsrBody="Şifre giriniz"
 _NUsrSetBody="Kullanıcı oluşturma ve grup ayarlama..."
 _DefShell="Varsayılan kabuğu seçin."
 

@@ -1,7 +1,7 @@
 ##
-## 							
-## French Translation File (Architect 2.0)		
-##								
+##
+## French Translation File (Architect 2.0)
+##
 ##
 ## Écrit par Carl Duff (27-02-2016)
 ##
@@ -53,7 +53,7 @@ _btrfsMSubBody2="seront raccordés à partir de celui-ci."
 _btrfsSVErrBody="Les blancs ou espaces ne sont pas permis. Veuillez réessayer."
 _btrfsSVBody1="Entrer le nom du sous-volume"
 _btrfsSVBody2="à créer dans"
-_btrfsSVBody3="Ce processus sera répété jusqu'à ce qu'un astérisque (*) soit entré comme nom de sous-volume.\n\nSous-volumes Créés :" 
+_btrfsSVBody3="Ce processus sera répété jusqu'à ce qu'un astérisque (*) soit entré comme nom de sous-volume.\n\nSous-volumes Créés :"
 _btrfsMntBody="Utiliser [Espace] pour sélectionner/désélectionner les options de montage désirées. Veuillez ne pas sélectionner plusieurs versions de la même option."
 _btrfsMntConfBody="Confirmer les options de montage suivantes :"
 
@@ -127,10 +127,10 @@ _SeeConfErrBody="Le fichier n'existe pas."
 # Pacman
 _PrepPacKey="Actualiser les clés de Pacman"
 
-# Cryptage / DM-Crypt / LUKS 
+# Cryptage / DM-Crypt / LUKS
 _PrepLUKS="Cryptage LUKS (optionnel)"
 _LuksMenuBody="Les volumes et périphériques cryptés utilisant dm_crypt ne peuvent pas être accessibles ou visibles sans être débloqués par une clé de chiffrement ou un mot de passe."
-_LuksMenuBody2="Une partition de démarrage (boot) séparée sans cryptage ou un gestionnaire de volume logique (LVM - sauf si vous utilisez BIOS Grub) est nécessaire." 
+_LuksMenuBody2="Une partition de démarrage (boot) séparée sans cryptage ou un gestionnaire de volume logique (LVM - sauf si vous utilisez BIOS Grub) est nécessaire."
 _LuksMenuBody3="L'option automatique utilise les paramètres d'encryptage par défaut, et elle est recommandé pour les débutants. Toutefois, il est possible de préciser manuellement les paramètres de chiffrement ainsi que la longueur de clé."
 _LuksOpen="Ouvrir une partition cryptée"
 _LuksErr="Pas de partition LUKS-chiffrée trouvée."
@@ -172,7 +172,7 @@ _LvmLvSizeBody1="restant"
 _LvmLvSizeBody2="Entrer la taille du volume logique (LV) en Mégaoctets (M) ou en Gigaoctets (G). Par exemple, 100M créera un VL de 100 Mégaoctets. 10G créera un VL de 10 Gigaoctets."
 _LvmLvSizeErrBody="Valeur entrée incorrecte. Une valeur numérique doit être entrée avec un « M » (Mégaoctets) ou un « G » (Gigaoctets) à la fin.\n\nLes exemples incluent, 100M, 10G, ou 250M. De plus, la valeur ne doit pas être égale ou supérieure à la taille restante du VG."
 _LvmCompBody="Terminé ! Tous les volumes logiques ont été créés pour le groupe de volume.\n\nSouhaitez-vous voir le nouveau schéma du LVM ?"
-_LvmDelQ="Confirmer la suppression des volumes logiques et des groupes de volume.\n\nSi vous supprimez un groupe de volume, tous les volumes logiques contenus à l'intérieur seront également supprimés." 
+_LvmDelQ="Confirmer la suppression des volumes logiques et des groupes de volume.\n\nSi vous supprimez un groupe de volume, tous les volumes logiques contenus à l'intérieur seront également supprimés."
 _LvmSelVGBody="Sélectionner un groupe de volume à supprimer. Tous les volumes logiques contenus à l'intérieur seront également supprimés."
 _LvmVGErr="Aucuns groupes de volume trouvés."
 
@@ -232,7 +232,7 @@ _FstabErr="L'option PARTUUID est uniquement conçue pour les installations UEFI/
 _FstabDevName="Nom du périphérique"
 _FstabDevLabel="Étiquette du périphérique"
 _FstabDevUUID="UUID du périphérique"
-_FstabDevPtUUID="UUID de la section UEFI" 
+_FstabDevPtUUID="UUID de la section UEFI"
 
 # Définir le nom d'hôte
 _HostNameBody="Le nom d'hôte est utilisé pour identifier le système sur un réseau.\n\nIl est limité aux caractères alphanumériques, peut contenir un trait d'union (-) - mais pas au début ni à la fin - et ne doit pas être plus long que 63 caractères."
@@ -250,7 +250,7 @@ _NUsrErrTitle="Erreur de nom utilisateur"
 _NUsrErrBody="Nom d'utilisateur incorrect. Veuillez réessayer."
 
 # Définir l'utilisateur
-_PassNUsrBody="Entrer le mot de passe pour" 
+_PassNUsrBody="Entrer le mot de passe pour"
 _NUsrSetBody="Création de l'utilisateur et paramétrage des groupes..."
 _DefShell="Choisir celui par défaut."
 
@@ -297,7 +297,7 @@ _SelUefiBody="Sélectionner une partition UEFI. C'est une partition spéciale pe
 
 # Formater UEFI
 _FormUefiBody="La partition UEFI"
-_FormUefiBody2="a déjà été formatée.\n\nLa reformater ? Ceci effacera TOUTES les données déjà présentes sur la partition." 
+_FormUefiBody2="a déjà été formatée.\n\nLa reformater ? Ceci effacera TOUTES les données déjà présentes sur la partition."
 
 # Point de montage UEFI
 _MntUefiBody="Select UEFI Mountpoint.\n\n
@@ -379,7 +379,7 @@ _InstComBody="Certains environnements nécessitent des paquets additionnels pour
 
 # Gestionnaire d'affichage
 _DmChTitle="Installer le gestionnaire d'affichage"
-_DmChBody="gdm référence Gnome-shell comme une dépendance. sddm est recommandé pour plasma. lightdm inclut lightdm-gtk-greeter. slim n'est plus maintenu." 
+_DmChBody="gdm référence Gnome-shell comme une dépendance. sddm est recommandé pour plasma. lightdm inclut lightdm-gtk-greeter. slim n'est plus maintenu."
 _DmDoneBody="Le gestionnaire d'affichage a été installé et activé."
 
 # Gestionnaire de réseau
@@ -391,7 +391,7 @@ _InstNMErrBody="Le gestionnaire de connexion réseau a été installé et activ�
 _WelTitle="Bienvenue dans"
 _WelBody="Cet installateur va télécharger les derniers paquets provenant des dépôts Manjaro. Seule la configuration minimale nécessaire sera téléchargée.\n\nOPTIONS du MENU : Sélectionner en appuyant sur le numéro de l'option, ou en utilisant les flèches haut/bas avant d'appuyer sur [entrée] pour confirmer. Basculer entre les boutons en utilisant [Tab] ou les flèches gauche/droite avant d'appuyer sur [entrée] pour confirmer.\n\nNaviguer dans la liste en utilisant les touches [page suivante] et [page précédente], et/ou en appuyant sur la première lettre de l'option souhaitée.\n\nOPTIONS & CONFIGURATION DES PAQUETS : Les paquets par défaut dans les listes vont être pré-vérifiés. Utiliser la [barre espace] pour sélectionner/désélectionner."
 
-# Menu de Préparation 
+# Menu de Préparation
 _PrepMenuTitle="Préparer l'installation"
 _PrepMenuBody="L'agencement du clavier sera utilisé pour l'installateur et pour le système installé."
 _PrepKBLayout="Configurer l'agencement du clavier"
@@ -467,7 +467,7 @@ _InstCupsQ="Activer org.cups.cupsd.service dans le système installé ?"
 
 # Menu d'installation du support multimédia
 _InstMultMenuTitle="Installer le support multimédia"
-_InstMultMenuBody="Les paquets d'accessibilité assistent les personnes souffrant de handicaps visuels et/ou auditifs. L'option de paquets personnalisés permet aux paquets définis par l'utilisateur d'être installés." 
+_InstMultMenuBody="Les paquets d'accessibilité assistent les personnes souffrant de handicaps visuels et/ou auditifs. L'option de paquets personnalisés permet aux paquets définis par l'utilisateur d'être installés."
 _InstMulSnd="Installer le(s) pilote(s) audio"
 _InstMulSndBody="ALSA fournit le noyau gérant les pilotes de carte son. PulseAudio sert de proxy à ALSA."
 _InstMulCodec="Installer des codecs"
@@ -496,7 +496,7 @@ _UserCheck="Aucun compte utilisateur de créé"
 
 # Fermer l'installateur
 _CloseInstBody="Fermer l'installateur ?"
-_LogInfo="Désirez-vous copier le journal d'installation sur le système installé ?\nIl sera copié dans" 
+_LogInfo="Désirez-vous copier le journal d'installation sur le système installé ?\nIl sera copié dans"
 
 # Chroot
 _ChrootReturn="\nVous allez maintenant entrer en chroot dans votre système installé. Vous pouvez faire des changements comme si vous étiez dans le système installé.\n\nTapez \"exit\" pour sortir du chroot et \"fg\" retourner vers l’installateur.\n "
@@ -526,7 +526,7 @@ _MMNewBody="Après avoir sélectionné les partitions dans la section préparati
 _SysRescTitle="Récupération système"
 _SysRescBody="Ce menu contient une série d'outils pour réparer un système cassé."
 _RmPkgs="Désinstaller des paquets"
-_RmPkgsMsg="Recherchez les paquets par leur nom.  
+_RmPkgsMsg="Recherchez les paquets par leur nom.
 Appuyez sur Tab pour sélectionner plusieurs paquets"
 _RmPkgsPrmpt="Paquets à désinstaller"
 _AddPkgsPrmpt="Paquet"

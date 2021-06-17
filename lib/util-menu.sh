@@ -10,7 +10,7 @@
 # as published by the Free Software Foundation. So feel free to copy, distribute,
 # or modify it as you wish.
 
-import /usr/lib/manjaro-architect/util-desktop.sh 
+import /usr/lib/manjaro-architect/util-desktop.sh
 
 main_menu() {
     declare -i loopmenu=1
@@ -274,7 +274,7 @@ prep_menu() {
                  ;;
             "11") set_cache
                  ;;
-            "12") set_fsck_hook		
+            "12") set_fsck_hook
                  ;;
             *) loopmenu=0
                 return 0
