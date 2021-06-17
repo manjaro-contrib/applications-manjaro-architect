@@ -245,7 +245,6 @@ install_base() {
       "KERNEL-rt3562sta" "-" off \
       "KERNEL-tp_smapi" "-" off \
       "KERNEL-vhba-module" "-" off \
-      "KERNEL-virtualbox-guest-modules" "-" off \
       "KERNEL-virtualbox-host-modules" "-" off \
       "KERNEL-spl" "-" $zfs_is_checked \
       "KERNEL-zfs" "-" $zfs_is_checked 2>/tmp/.modules || return 0
