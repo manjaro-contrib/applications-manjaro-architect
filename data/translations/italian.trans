@@ -1,7 +1,7 @@
 ##
-## 							
-## Italian Translation File (Architect 2.0)		
-##								
+##
+## Italian Translation File (Architect 2.0)
+##
 ##
 ## Written by Carl Duff (27-Feb-2016)
 ##
@@ -11,7 +11,7 @@
 # Generic
 _UseSpaceBar="Usa la [Barra Spaziatrice] per de/selezionare le opzioni elencate."
 _AlreadyInst="Già installato ma non abilitato:"
-_InstPkg="Installa"                       
+_InstPkg="Installa"
 _All="Tutte"
 _Done="Fatto"
 _PlsWaitBody="Attendere prego..."
@@ -20,15 +20,15 @@ _ErrTitle="Errore"
 _PassErrBody="Le password digitate non corrispondono. Provare nuovamente."
 
 # Basics
-_SelLang="Seleziona Lingua"                       
-_Lang="Lingua"                                
-_Keep="Accetta"                                   
+_SelLang="Seleziona Lingua"
+_Lang="Lingua"
+_Keep="Accetta"
 _Change="Cambia"
-_NoCon="Nessuna connesione internet."                   
-_EstCon="Stabilire connessione?"                 
-_Config="Configura"                             
-_ApplySet="Applica Lingua selezionata ..."          
-_ChMenu="Seleziona Menu"                           
+_NoCon="Nessuna connesione internet."
+_EstCon="Stabilire connessione?"
+_Config="Configura"
+_ApplySet="Applica Lingua selezionata ..."
+_ChMenu="Seleziona Menu"
 _ChMenuBody="Il Menù Normale vi guiderà nell'installazione di un preconfigurato Ambiente Manjaro con diverse scelte.\n\nIl Menù Avanzato può essere usato per installare desktop o profili di sviluppo Manjaro ed anche selezioni supplementari come applicazioni multimediali,rete e alcune opzioni avanzate di sistema e sicurezza."
 
 # Security and Tweaks
@@ -131,7 +131,7 @@ _LuksMenuBody="I dispositivi e volumi crittografati con dm_crypt non possono ess
 _LuksMenuBody2="È necessaria una partizione di boot separata senza cifratura o Logical Volume Management (LVM - tranne GRUB su BIOS)."
 _LuksMenuBody3="L'opzione Automatica usa impostazioni crittografiche tipiche, ed è raccomandata per i principianti. Eventualmente, è possibile specificare algoritmo e grandezza chiave manualmente."
 _LuksOpen="Apri Partizione Crittografata"
-_LuksErr="Nessuna partizione LUKS-encrypted trovata."   
+_LuksErr="Nessuna partizione LUKS-encrypted trovata."
 _LuksOpenBody="Specificare un nome per il dispositivo a blocchi crittografato. Non è necessario sia preceduto da /dev/mapper. Viene mostrato un esempio."
 _LuksEncrypt="Crittografia LUKS Automatica"
 _LuksEncryptAdv="impostare lunghezza chiave e algoritmo di cifratura"
@@ -161,11 +161,11 @@ _LvmPvConfBody2="con le seguenti partizioni:"
 _LvmPvActBody1="Creazione ed attivazione del Gruppo di Volumi in corso"
 _LvmPvDoneBody1="Il Gruppo di Volumi"
 _LvmPvDoneBody2="è stato creato"
-_LvmLvNumBody1="Immettere numero di Volumi Logici (LVs) da creare"                    
+_LvmLvNumBody1="Immettere numero di Volumi Logici (LVs) da creare"
 _LvmLvNumBody2="L'ultimo (o l'unico) LV userà il 100% dello spazio disponibile nel Volume Group"
 _LvmLvNameBody1="Inserisci un nome per il nuovo Volume Logico (LV).\n\nQuesta operazione equivale ad assegnare un nome / una etichetta ad una partizione."
 _LvmLvNameBody2="ATTENZIONE: Questo LV utilizzerà automaticamente tutto lo spazio rimanente nel Gruppo di Volumi"
-_LvmLvNameErrBody="Nome in uso o non valido. Usa caratteri alfanumerici , no spazi o '/'!"        
+_LvmLvNameErrBody="Nome in uso o non valido. Usa caratteri alfanumerici , no spazi o '/'!"
 _LvmLvSizeBody1="rimanenti"
 _LvmLvSizeBody2="Inserisci la dimensione del Volume Logico (LV) in Megabyte (M) o Gigabyte (G). Ad esempio, 100M creerà un Volume Logico con dimensione pari a 100 Megabyte. 10G creerà un Volume Logico con dimensione pari a 10 Gigabyte."
 _LvmLvSizeErrBody="Il valore immesso non è valido. È necessario inserire un valore numerico che termini con una 'M' (Megabyte) o una 'G' (Gigabyte).\n\nAd esempio, 100M, 10G, o 250M. Il valore non deve inoltre essere maggiore o uguale dello spazio rimanente nel VG."
@@ -184,14 +184,14 @@ _RtFailBody="L'installer deve essere eseguito come Root. Procedura terminata."
 _ConFailBody="Il test della connessione ad Internet è fallito. Procedura terminata."
 _ReqMetTitle="Requisiti soddisfatti"
 _ReqMetBody="Tutti i controlli sono stati superati!"
-_UpdDb="Aggiornamento database ..."    
+_UpdDb="Aggiornamento database ..."
 
 
 # Lista Mirror Installer
 _MirrorlistTitle="Lista mirror"
 _MirrorBranch="Seleziona ramo Manjaro da usare"
 _MirrorlistBody="La lista mirror contiene gli indirizzi server utilizzati da pacman per installare i pacchetti. Per trovare i server più veloci, generare una lista mirror per località geografica PRIMA di eseguire RankMirrors, altrimenti il processo sarà MOLTO LUNGO.\n\nÈ possibile modificare il file di configurazione di pacman per abilitare multilib and e altri repository.\n\nNOTA: Chiudere i files di testo con '[CTRL] + [x]'. Se modificati, premere [y] per salvare o [n] per annullare i cambiamenti."
-_RankMirrors="Seleziona lista dei mirrors personalizzata, [Spazio] o [Enter] per selezionare e conferma con [OK] in basso."       
+_RankMirrors="Seleziona lista dei mirrors personalizzata, [Spazio] o [Enter] per selezionare e conferma con [OK] in basso."
 _MirrorbyCountry="Genera lista mirror per località geografica"
 _MirrorEdit="Modifica manualmente la lista dei mirror"
 _MirrorRankTitle="Esegui RankMirrors"
@@ -206,7 +206,7 @@ _MIrrorPacQ="Usare la configurazione pacman modificata per il sistema installato
 
 # Impostazione tastiera (vconsole)
 _VCKeymapTitle="Imposta Virtual Console"
-_DefKeymap="Mappaura tastiera di default per la lingua selezionata è"             
+_DefKeymap="Mappaura tastiera di default per la lingua selezionata è"
 _VCKeymapBody="Una virtual console è un prompt di comando in un ambiente non-grafico. La sua mappatura tastiera è indipendente da quella per l'ambiente desktop / terminale."
 
 # Impostazione Xkbmap (ambiente desktop)
@@ -221,7 +221,7 @@ _TimeZBody="Il fuso orario è utilizzato per impostare correttamente l'ora del s
 _TimeSubZBody="Seleziona la città più vicina alla tua posizione."
 _TimeZQ="Imposta fuso orario:"
 
-# Impostazione orologio hardware 
+# Impostazione orologio hardware
 _HwCBody="UTC è il tempo universale standard ed è generalmente raccomandato eccetto in configurazioni di dual-boot con Windows."
 
 # Generare FSTAB
@@ -248,9 +248,9 @@ _NUsrErrTitle="Errore Nome Utente"
 _NUsrErrBody="E' stato scelto un nome utente non valido. Provare nuovamente."
 
 # Imposta Utente
-_PassNUsrBody="Immetti la password per" 
+_PassNUsrBody="Immetti la password per"
 _NUsrSetBody="Creazione utente ed impostazioni gruppi"
-_DefShell="Scegli il default."   
+_DefShell="Scegli il default."
 
 # Montaggio (Partizioni)
 _MntStatusTitle="Stato Montaggio"
@@ -277,10 +277,10 @@ _PartErrBody="I sistemi BIOS richiedono almeno una partizione (ROOT).\n\nI siste
 # File System
 _FSTitle="Selezione Filesystem"
 _FSBody="Ext4 è la scelta consigliata. Non tutti i filesystem sono utilizzabili per la partizione di Root o quella di Boot. Ciascuno dispone di funzionalità e limitazioni differenti."
-_FSSkip="Non Formattare" 
-_FSMount="Montare"         
-_FSWarn1="Dati"       
-_FSWarn2="potranno essere persi"  
+_FSSkip="Non Formattare"
+_FSMount="Montare"
+_FSWarn1="Dati"
+_FSWarn2="potranno essere persi"
 
 # Select Root
 _SelRootBody="Selezionare partizione ROOT. Manjaro sarà installata qui."
@@ -315,27 +315,27 @@ _ExtPartBody1="Specificare mountpoint partizione. Assicurarsi che il nome cominc
 _ExtErrBody="Impossibile montare la partizione a case di un problema con il nome mountpoint. Deve essere indicato un nome dopo lo slash."
 
 # Install Base
-_WarnInstBase="Una installazione di Manjaro è già installata in questa partizione.\nProcedere comunque?"       
+_WarnInstBase="Una installazione di Manjaro è già installata in questa partizione.\nProcedere comunque?"
 _InstBseTitle="Installazione di base"
-_InstFail="Installazione fallita."         
+_InstFail="Installazione fallita."
 _InstBseBody="Standard: Raccomandata per i principianti. Scegliere fino a due kernels (linux and linux-lts) e volendo il gruppo pacchetti base-devel. In aggiunta, verranno installati sudo, btrfs-progs, f2fs-tools.\n\nAvanzato: Selezionare fino a 4 kernels (linux, lts, grsec, zen) e controllare pacchetti base e base-devel individualmente. Potrebbe essere richiesta configurazione aggiuntiva con grsec e zen per Virtualbox e NVIDIA.\n\nNOTA: a meno di installazioni precedenti, è necessario selezionare almeno un kernel."
 _InstStandBseBody="Il gruppo di pacchetti base verrà installato automaticamente. Il gruppo di pacchetti base-devel è richiesto per utilizzare l'Arch User Repository (AUR)."
 _InstStandBase="Installazione Standard"
 _InstAdvBase="Installazione Avanzata"
 _InstAdvBseBody="ATTENZIONE: solo per utenti esperti. Per i principianti è consigliato selezionare l'opzione di installazione 'standard'."
 _InstAdvWait="Raccolta descrizioni pacchetti."
-_InstGrub="Installazione Grub"       
+_InstGrub="Installazione Grub"
 
 # Install BIOS Bootloader
 _InstBiosBtTitle="Installazione Bootloader BIOS"
-_InstGrubBody="Il supporto di installazione per GRUB può essere selezionato nel prossimo passaggio.\n\nOs-prober è richiesto per trovare automaticamente gli altri sistemi già installati."                        
+_InstGrubBody="Il supporto di installazione per GRUB può essere selezionato nel prossimo passaggio.\n\nOs-prober è richiesto per trovare automaticamente gli altri sistemi già installati."
 _InstBiosBtBody="Grub2 è consigliato per i principianti. E' possibile specificare il dispositivo sul quale installarlo.\n\nSyslinux rappresenta un'alternativa più leggera e semplice che funzionerà solo con i filesystem ext/btrfs."
 _InstSysTitle="Installa Syslinux"
 _InstSysBody="Installare syslinux nel Master Boot Record (MBR) on in Root (/)?"
 
 # Install UEFI Bootloader
 _InstUefiBtTitle="Installazione Bootloader UEFI"
-_InstUefiBtBody="Installazione UEFI Bootloader GRUB."    
+_InstUefiBtBody="Installazione UEFI Bootloader GRUB."
 _SetBootDefBody="Alcuni firmware UEFI potrebbero non identificare il bootloader a meno di impostarlo come default copiando il suo stub efi in"
 _SetBootDefBody2="e rinominandolo bootx64.efi.\n\nSi riccomanda di procedere come indicato a meno di non stare già usando un botoader di default, o qualora si vogliano usare bootloader multipli.\n\nImpostare il bootloader come default?"
 
@@ -362,13 +362,13 @@ _DEInfoBody="Possono essere installati più ambienti.\n\nGnome e LXDE includono 
 # Install DE Menu
 _InstDETitle="Installazione Ambiente Desktop"
 _InstManDEBody="Scegliere un'ambiente Manjaro."
-_ErrInit="Init system sbagliato" 
-_WarnInit="disponibile solo per systemd\nPrego correggere selezione:" 
-_DiffPro="Seleziona un profilo differente" 
-_InstSystd="Inastallazione systemd base" 
+_ErrInit="Init system sbagliato"
+_WarnInit="disponibile solo per systemd\nPrego correggere selezione:"
+_DiffPro="Seleziona un profilo differente"
+_InstSystd="Inastallazione systemd base"
 _InstDEBody="Gli ambienti desktop e i pacchetti relativi sono indicati per primi."
-_ExtraTitle="Completa o Minimale?"                    
-_ExtraBody="Questa edizione è offerta in due versioni" 
+_ExtraTitle="Completa o Minimale?"
+_ExtraBody="Questa edizione è offerta in due versioni"
 
 # Install Common Packages
 _InstComTitle="Installazione Pacchetti Comuni"
@@ -398,21 +398,21 @@ _PrepMntPart="Montaggio partizioni"
 _Back="Indietro"
 
 # Install Base Menu
-_PkgList="Elaborazione lista pacchetti"                                       
+_PkgList="Elaborazione lista pacchetti"
 _InstBsMenuTitle="Installazione di base"
-_InstBseMenuBody="I pacchetti saranno installati scaricandoli dai server. Il ramo di default è 'stabile'.\nPer ottimizzare la velocità di scaricamento e cambiare ramo, usa questo comando [$_PrepMirror]."     
+_InstBseMenuBody="I pacchetti saranno installati scaricandoli dai server. Il ramo di default è 'stabile'.\nPer ottimizzare la velocità di scaricamento e cambiare ramo, usa questo comando [$_PrepMirror]."
 _InstBse="Installa Pacchetti Base"
-_ChsInit="Scegli il tuo initsystem"                                        
-_Note="Nota!"                                                           
-_WarnOrc="Qesti profili Manjaro sono incompatibili con openrc:"          
-_ChsAddPkgs="Scegli i moduli aggiuntivi per il kernel"                
+_ChsInit="Scegli il tuo initsystem"
+_Note="Nota!"
+_WarnOrc="Qesti profili Manjaro sono incompatibili con openrc:"
+_ChsAddPkgs="Scegli i moduli aggiuntivi per il kernel"
 _InstBootldr="Installa il Bootloader"
-_InstDrvTitle="Installazione Drivers Hardware"                                 
-_InstDrvBody="Alcune Schede di rete e Grafiche \nnecessitano di driver speciali. \nOptione 1 e 2 scelgono i driver automaticamente, \noptione 3 e 4 lasciano decidere quali installare"                                   
-_InstFree="Auto-installazione drivers free"           
-_InstProp="Auto-installazione Drivers proprietari"       
-_SelDDrv="Seleziona il Display Driver"                    
-_InstAllDrv="Installazione tutti drivers liberi (free)"				
+_InstDrvTitle="Installazione Drivers Hardware"
+_InstDrvBody="Alcune Schede di rete e Grafiche \nnecessitano di driver speciali. \nOptione 1 e 2 scelgono i driver automaticamente, \noptione 3 e 4 lasciano decidere quali installare"
+_InstFree="Auto-installazione drivers free"
+_InstProp="Auto-installazione Drivers proprietari"
+_SelDDrv="Seleziona il Display Driver"
+_InstAllDrv="Installazione tutti drivers liberi (free)"
 
 # Configure Base Menu
 _ConfBseMenuTitle="Configurazione di base"
@@ -423,8 +423,8 @@ _ConfBseTimeHC="Imposta Timezone e Data/Ora"
 _ConfBseSysLoc="Imposta il linguaggio del sistema"
 _ConfBseSysLang="Set System Language" #translate me!
 _RunMkinit="Eseguire Mkinitcpio"
-_RunUpGrub="Update GRUB" 
-                           
+_RunUpGrub="Update GRUB"
+
 # User Menu
 _ConfUsrRoot="Imposta la password di Root"
 _ConfUsrNew="Aggiungi nuovo/i utente/i"
@@ -432,25 +432,25 @@ _ConfUsrNew="Aggiungi nuovo/i utente/i"
 # Menù schede grafiche
 _InstGrMenuTitle="Installazione Interfaccia Grafica"
 _InstGrMenuBody="Prima di installare un ambiente desktop, DOVRANNO essere installati drivers grafici, audio e per l'input, incluso i drivers per le schede video."
-_InstDEMenuTitle="Scegli una edizione Manjaro completa o una installazione pulita dell'ambiente desktop"  
+_InstDEMenuTitle="Scegli una edizione Manjaro completa o una installazione pulita dell'ambiente desktop"
 _InstGrMenuDS="Installa Display Server"
 _InstGrMenuDSBody="In aggiunta alle opzioni xorg e wayland, vengono mostrati drivers per dispositivi di input (xf86-input-)."
 _InstGrMenuDD="Installazione Display Driver"
-_InstGrDrv="Scegliere video-driver da installare"             
-_WarnInstGr="Nessun Display Driver selezionato."                    
-_InstDEStable="Installazione Manjaro Desktop"                     
-_InstDEGit="Installazione Manjaro Desktop (development profiles)"  
-_InstGrDE="Installazione Desktop environment"                      
-_InstPBody="Questo installa una lista di pacchetti e una configurazione desktop, questo corrisponderà alla edizione manjaro scelta in base al desktop scelto."  
-_InstDE="Installazione ambiente desktop non preconfigurato"          
+_InstGrDrv="Scegliere video-driver da installare"
+_WarnInstGr="Nessun Display Driver selezionato."
+_InstDEStable="Installazione Manjaro Desktop"
+_InstDEGit="Installazione Manjaro Desktop (development profiles)"
+_InstGrDE="Installazione Desktop environment"
+_InstPBody="Questo installa una lista di pacchetti e una configurazione desktop, questo corrisponderà alla edizione manjaro scelta in base al desktop scelto."
+_InstDE="Installazione ambiente desktop non preconfigurato"
 _InstGrMenuGE="Installazione Ambiente Grafico"
 _InstGrMenuDM="Installazione Display Manager"
 
 # Networking Menu
 _InstNMMenuTitle="Installazione Funzioni di Rete"
-_InstNWDrv="Scheda di Rete"                                                                            
-_SelNWDrv="Seleziona Scheda di Rete"                                                                       
-_InfoNWKernel="Il supporto per la tua scheda di rete è incorporato nel kernel, \nnon devi installare niente." 
+_InstNWDrv="Scheda di Rete"
+_SelNWDrv="Seleziona Scheda di Rete"
+_InfoNWKernel="Il supporto per la tua scheda di rete è incorporato nel kernel, \nnon devi installare niente."
 _InstNMMenuBody="Potrebbero essere richiesti pacchetti aggiuntivi per funzionalità di rete e dispositivi wireless. Alcune schede wireless potrebbero richiedere firmware appositi per funzionare."
 _InstNMMenuPkg="Installazione pacchetti per Dispositivi Wireless"
 _InstNMMenuNM="Installazione Network Connection Manager"
@@ -483,36 +483,36 @@ _MMTitle="Menu Principale"
 _MMBody="Ogni passaggio deve essere eseguito IN ORDINE.\nUna volta completati, selezionare 'Fatto' per finalizzare correttamente l'installazione."
 
 # Final Check
-_BaseCheck="Base non è installato"                   
-_BootlCheck="Il Bootloader non è installato"           
-_FstabCheck="Fstab non è stato generato"           
-_GCCheck="Nessuna scheda grafica è stata installata"    
-_LocaleCheck="La Lingua di sistema non è stata cambiata"      
-_RootCheck="La Password di Root non è stata impostata"                
-_UserCheck="Nessun utente è stato generato"    
+_BaseCheck="Base non è installato"
+_BootlCheck="Il Bootloader non è installato"
+_FstabCheck="Fstab non è stato generato"
+_GCCheck="Nessuna scheda grafica è stata installata"
+_LocaleCheck="La Lingua di sistema non è stata cambiata"
+_RootCheck="La Password di Root non è stata impostata"
+_UserCheck="Nessun utente è stato generato"
 
 # Chiudere il programma di istallazione
 _CloseInstBody="Chiudere il programma di installazione?"
-_LogInfo="Vuoi salvare il log di installazione?\nSarà copiato in" 
+_LogInfo="Vuoi salvare il log di installazione?\nSarà copiato in"
 
 # Chroot
-_ChrootReturn="\nOra tu entrerai in chroot nel tuo sistema installato. Puoi dare comandi come se tu fossi entrato normalmente nel tuo sistema tramite il normale boot.\n\nDigita \"exit\" per uscire dal chroot e\"fg\" per ritornare all'installazione.\n " 
+_ChrootReturn="\nOra tu entrerai in chroot nel tuo sistema installato. Puoi dare comandi come se tu fossi entrato normalmente nel tuo sistema tramite il normale boot.\n\nDigita \"exit\" per uscire dal chroot e\"fg\" per ritornare all'installazione.\n "
 _EnterChroot="Entra nella tua installazione"
 _ChrootTitle="Chroot into Installation" # translate me !
 
 #Refind
-_InstRefindTitle="Installazione refind" 
-_InstRefindBody="Questo installa refind e configurerà in automatico la rilevazione dei tuoi kernel. Non supporta la criptazione di /boott o intel microcode. Questo richiede aggiustamenti manuali o l'uso di bootloader diversi." 
-_RefindReady="Refind installato correttamente" 
+_InstRefindTitle="Installazione refind"
+_InstRefindBody="Questo installa refind e configurerà in automatico la rilevazione dei tuoi kernel. Non supporta la criptazione di /boott o intel microcode. Questo richiede aggiustamenti manuali o l'uso di bootloader diversi."
+_RefindReady="Refind installato correttamente"
 _bootloaderInfo="Refind può essere utilizzato come standard o in combinazione con altri bootloader. Identifica automaticamente tutti i sistemi di boot all'avvio.\nGrub supporta la criptazione della partizione /boot e rileva tutti i sistemi bootabili quando aggiornate il kernel. Può avviare file dall' hd e riconosce variabili di boot per snapshot di btrfs.\nSystemd-boot è molto leggero e semplice ed è parzialmente automatizzato. Riconosce si windows è installato , ma non è adatto al multiboot."
 # Systemd-boot
-_InstSystdBBody="Questo installa systemd-boot e genera le voci di avvio per i kernel attualmente installati. Questo bootloader richiede che i vostri kernel siano sulla partizione UEFI. Ciò è ottenuto montando la partizione UEFI in /boot." 
+_InstSystdBBody="Questo installa systemd-boot e genera le voci di avvio per i kernel attualmente installati. Questo bootloader richiede che i vostri kernel siano sulla partizione UEFI. Ciò è ottenuto montando la partizione UEFI in /boot."
 _SystdBReady="Systemd-boot è stato installato"
 
 #Meta menu
-_InstCrMenuTitle="Installazione sistema CLI" 
-_InstCrMenuBody="Questo installa il sistema base di Manjaro senza interfacce desktop grafici. I passi 1-3 sono necessari per avere un sistema funzionante, il resto è opzionale." 
-_InstDsMenuTitle="Installazione sistema desktop" 
+_InstCrMenuTitle="Installazione sistema CLI"
+_InstCrMenuBody="Questo installa il sistema base di Manjaro senza interfacce desktop grafici. I passi 1-3 sono necessari per avere un sistema funzionante, il resto è opzionale."
+_InstDsMenuTitle="Installazione sistema desktop"
 _InstDsMenuBody="Questo installa una edizione completa di manjaro con desktop grafico. I passi 1-3 sono necessari per avere un sistema funzionante, il resto è opzionale."
 _InstCsMenuTitle="Installazione sistema personalizzato"
 _InstCsMenuBody="Questo installa il sistema base manjaro senza desktop grafici. I passi 1-4 sono necessari per avere un sistema funzionante, il resto è opzionale."
@@ -522,12 +522,12 @@ _MMNewBody="Dopo aver montato le partizioni nella sezione configurazione, selezi
 _SysRescTitle="System Rescue" # translate me !
 _SysRescBody="This menu is collection of tools to help restore broken system to full functionality." # translate me !
 _RmPkgs="Remove packages" # translate me !
-_RmPkgsMsg="Search packages by typing their name.  
+_RmPkgsMsg="Search packages by typing their name.
 Press tab to select multiple packages" # translate me !
 _RmPkgsPrmpt="Package to remove" # translate me !
 _AddPkgsPrmpt="Package" # translate me !
-_AddPkgs="Choose any extra packages you would like to add. 
-Search packages by typing their name. 
+_AddPkgs="Choose any extra packages you would like to add.
+Search packages by typing their name.
 Press tab to select multiple packages and proceed with Enter." # translate me !
 
 #Extra

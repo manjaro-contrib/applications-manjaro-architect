@@ -1,7 +1,7 @@
 ##
-## 							
-## Angol nyelvi fájl \(Architect 2.0\)		
-##								
+##
+## Angol nyelvi fájl \(Architect 2.0\)
+##
 ##
 ## Írta Carl Duff \(27-Feb-2016\)
 ##
@@ -21,13 +21,13 @@ _PassErrBody="A megadott jelszavak nem egyeznek. Kérlek próbáld újra."
 # Alap beállítások
 _SelLang="Válassz nyelvet"
 _Lang="Nyelv"
-_Keep="Megtartom."                                                       
-_Change="Másikat választok."                                                    
+_Keep="Megtartom."
+_Change="Másikat választok."
 _NoCon="Nincs internetkapcsolat."
 _EstCon="Akarsz internetkapcsolatot létesíteni?"
 _Config="Beállítás"
-_ApplySet="Nyelvi beállítások alkalmazása ..."                             
-_ChMenu="Menüválasztás"                                               
+_ApplySet="Nyelvi beállítások alkalmazása ..."
+_ChMenu="Menüválasztás"
 _ChMenuBody="Az alap menü végigvezet az elő-konfigurált Manjaro asztali környezet telepítésén. \n\nA haladó menüvel konfigurálatlan asztali környezetet és fejlesztői Manjaro profilokat tudsz telepíteni. Valamint itt tudsz telepíteni további hálózati és multimédia alkalmazásokat, valamint elvégezni néhány rendszer- és biztonsági beállítást."
 
 # Biztonsági és rendszerbeállítások
@@ -130,7 +130,7 @@ _LuksMenuBody="Titkosítás dm-crypt-el. A titkosított eszközök és kötetek 
 _LuksMenuBody2="Szükség van egy különálló, titkosítatlan, és logikai kötetkezelő nélküli (hacsak nem BIOS Grub-ot használsz) rendszertöltő (boot)partícióra is."
 _LuksMenuBody3="Az automatikus opció az alapértelmezett titkosítási beállításokat használja, a kezdők számára ez ajánlott. De lehetőség van a rejtjel és a kulcsméret paramétereinek kézi megadására is."
 _LuksOpen="Titkosított partíció megnyitása"
-_LuksErr="Nem található LUKS-titkosított partíció."          
+_LuksErr="Nem található LUKS-titkosított partíció."
 _LuksOpenBody="Adj egy nevet a titkosított eszköznek. Nem szükséges a /dev/mapper előtaggal ellátni. Egy példa meg van adva: "
 _LuksEncrypt="Automatikus LUKS titkosítás"
 _LuksEncryptAdv="Határozd meg a kulcs méretét és a rejtjelezés típusát"
@@ -160,7 +160,7 @@ _LvmPvConfBody2="a következő partíciókkal:"
 _LvmPvActBody1="Kötetcsoport elkészítése és aktiválása"
 _LvmPvDoneBody1="A "
 _LvmPvDoneBody2="kötetcsoport létrehozva"
-_LvmLvNumBody1="Add meg a kötetcsoportban létrehozandó logikai kötetek számát."                      
+_LvmLvNumBody1="Add meg a kötetcsoportban létrehozandó logikai kötetek számát."
 _LvmLvNumBody2="Az utolsó (vagy egyetlen) logikai kötet automatikusan felhasználja a kötetcsoportban fennmaradó összes helyet."
 _LvmLvNameBody1="Írd be a létrehozandó logikai kötet nevét.\n\nEz hasonló ahhoz, mikor mikor egy partíciónak nevet/címkét adunk."
 _LvmLvNameBody2="MEGJEGYZÉS: Ez a logikai kötet automatikusan használatba veszi a kötetcsoportban fennmaradó összes helyet."
@@ -205,7 +205,7 @@ _MIrrorPacQ="Használni akarod a szerkesztett pacman konfigurációt a telepíte
 
 # Virtuális konzol billentyűzetkiosztásának beállítása (vconsole)
 _VCKeymapTitle="Virtuális konzol beállítása"
-_DefKeymap="A választott nyelvhez az alapértelmezett billentyűkiosztás a következő:"             
+_DefKeymap="A választott nyelvhez az alapértelmezett billentyűkiosztás a következő:"
 _VCKeymapBody="A virtuális konzol egy nem grafikus környezetben futó shell prompt. A billentyűzetkiosztása független az asztali környezettől."
 
 # Asztali környezet billentyűzetkioszásának beállítása (Xkbmap)
@@ -247,7 +247,7 @@ _NUsrErrTitle="Felhasználónév hiba"
 _NUsrErrBody="Helytelen felhasználónevet adtál meg. Kérlek próbáld újra."
 
 # A felhasználó beállítása
-_PassNUsrBody="Add meg a felhasználó jelszavát:" 
+_PassNUsrBody="Add meg a felhasználó jelszavát:"
 _NUsrSetBody="Felhasználó létrehozása és csoportok beállítása..."
 _DefShell="Válaszd ki az alapértelmezett shell-t."
 
@@ -276,7 +276,7 @@ _PartErrBody="A BIOS rendszereknél minimum egy partíció szükséges (gyökér
 # Fájlrendszer
 _FSTitle="Válassz fájlrendszert"
 _FSBody="Ext4 az ajánlott. Nem minden fájlrendszer alkalmas gyökér vagy rendszertöltő partíció számára. Minden fájlrendszernek megvannak a maga sajátságai és korlátai"
-_FSSkip="Ne legyen formázás"  
+_FSSkip="Ne legyen formázás"
 _FSMount="Csatolás"
 _FSWarn1="Az összes adat a"
 _FSWarn2="partíción el fog veszni"
@@ -314,7 +314,7 @@ _ExtPartBody1="Adj meg partíció csatolási pontot. Figyelj arra, hogy a név p
 _ExtErrBody="A partíció nem csatolható a csatolási pont nevének hibája miatt. A nevet per jel után add meg."
 
 # Alaprendszer telepítése
-_WarnInstBase="A Manjaro alaprendszer már telepítve van ezen a partíción. \nBiztos, hogy folytatni akarod?"      
+_WarnInstBase="A Manjaro alaprendszer már telepítve van ezen a partíción. \nBiztos, hogy folytatni akarod?"
 _InstBseTitle="Alaprendszer telepítése"
 _InstFail="A telepítés nem sikerült!"
 _InstBseBody="Normál: a kezdőknek ajánlott. Válassz maximum két kernelt (linux és linux-lts). A base-devel csomagcsoport opcionális. A sudo, btrfs-progs és f2fs-tools csomagok is telepítve lesznek.\n\nHaladó: Válassz ki legfeljebb négy kernelt (linux, lts, grsec, zen) és egyedi base és base-devel csomagokat. A  grsec és zen kerneleknél további konfigurációra lehet szükség a Virtualbox és NVIDIA használatához.\n\nMegjegyzés: Ha nincs még kernel telepítve, akkor legalább egy kernelt választanod kell."
@@ -323,11 +323,11 @@ _InstStandBase="Normál telepítés"
 _InstAdvBase="Haladó telepítés"
 _InstAdvBseBody="FIGYELEM: Ez csak tapasztalt felhasználók részére ajánlott. Kezdő felhasználók használják a normál telepítési módot."
 _InstAdvWait="Csomagleírók összegyűjtése"
-_InstGrub="Grub (rendszertöltő) telepítése"        
+_InstGrub="Grub (rendszertöltő) telepítése"
 
 # BIOS rendszertöltő telepítése
 _InstBiosBtTitle="BIOS rendszertöltő telepítése"
-_InstGrubBody="A következőben kiválasztható, hogy a Grub mely eszközre/partícióra legyen telepítve.\n\n Az os-prober szükséges ahhoz, hogy a Grub automatikusan felismerje a már telepített operációs rendszereket."         
+_InstGrubBody="A következőben kiválasztható, hogy a Grub mely eszközre/partícióra legyen telepítve.\n\n Az os-prober szükséges ahhoz, hogy a Grub automatikusan felismerje a már telepített operációs rendszereket."
 _InstBiosBtBody="A kezdők számára a Grub ajánlott. A telepítési eszköz is kiválasztható.\n\nA syslinux egy egyszerűbb és kevésbe erőforrás-igényes megoldás, de csak ext vagy btrfs fájlrendszereknél használható."
 _InstSysTitle="Syslinux telepítése"
 _InstSysBody="A Master Boot Record-ba (MBR) vagy a Gyökérpartícióra (/) akarod a syslinux-ot telepíteni?"
@@ -398,21 +398,21 @@ _PrepMntPart="Partíciók csatolása"
 _Back="Vissza"
 
 # Alaptelepítés menü
-_PkgList="Csomaglista feldolgozása"                                      
+_PkgList="Csomaglista feldolgozása"
 _InstBsMenuTitle="Alaprendszer telepítése"
-_InstBseMenuBody="A telepítendő csomagok a Manjaro szerverekről lesznek letöltve. Az alapértelmezett ág (branch) a stable (stabil). \n A letöltési sebesség optimalizálásához és branch váltáshoz válaszd a következőt [$_PrepMirror]."                                  
+_InstBseMenuBody="A telepítendő csomagok a Manjaro szerverekről lesznek letöltve. Az alapértelmezett ág (branch) a stable (stabil). \n A letöltési sebesség optimalizálásához és branch váltáshoz válaszd a következőt [$_PrepMirror]."
 _InstBse="Alapcsomagok telepítése"
 _ChsInit="Válaszd ki az init rendszert"
-_Note="Figyelem!"                                                            
-_WarnOrc="A következő Manjaro profilok nem kompatibilisek az openrc-vel:"          
+_Note="Figyelem!"
+_WarnOrc="A következő Manjaro profilok nem kompatibilisek az openrc-vel:"
 _ChsAddPkgs="Válassz további kernelmodulokat"
 _InstBootldr="Rendszertöltő telepítése"
-_InstDrvTitle="Hardver illesztőprogramok telepítése"                                 
-_InstDrvBody="Egyes hálózati és grafikus kártyákhoz \negyedi illesztőprogramokra lehet szükség. \nAz 1-es és 2-es opció automatikusan kiválasztja az illesztőprogramokat,\n a 3-as és 4-es opcióval te magad válaszhatod ki ezeket."                                            
-_InstFree="Szabad felhasználású illesztőprogramok automatikus telepítése."               
-_InstProp="Jogvédett illesztőprogramok automatikus telepítése."       
-_SelDDrv="Grafikus illesztőprogram kiválasztása"                    
-_InstAllDrv="Az összes szabad felhasználású illesztőprogram telepítése."	
+_InstDrvTitle="Hardver illesztőprogramok telepítése"
+_InstDrvBody="Egyes hálózati és grafikus kártyákhoz \negyedi illesztőprogramokra lehet szükség. \nAz 1-es és 2-es opció automatikusan kiválasztja az illesztőprogramokat,\n a 3-as és 4-es opcióval te magad válaszhatod ki ezeket."
+_InstFree="Szabad felhasználású illesztőprogramok automatikus telepítése."
+_InstProp="Jogvédett illesztőprogramok automatikus telepítése."
+_SelDDrv="Grafikus illesztőprogram kiválasztása"
+_InstAllDrv="Az összes szabad felhasználású illesztőprogram telepítése."
 
 # Alapbeállítás menü
 _ConfBseMenuTitle="Alaprendszer konfigurálása"
@@ -423,7 +423,7 @@ _ConfBseTimeHC="Időzóna és óra beállítása"
 _ConfBseSysLoc="Helyi nyelv beállítása"
 _ConfBseSysLang="Set System Language" #translate me!
 _RunMkinit="Mkinitcpio futtatása"
-_RunUpGrub="A Grub (rendszertöltő) frissítése"                            
+_RunUpGrub="A Grub (rendszertöltő) frissítése"
 
 # Felhasználó menü
 _ConfUsrRoot="Rendszergazda (root) jelszó beállítása"
@@ -442,15 +442,15 @@ _InstDEStable="Manjaro asztali környezet telepítése"
 _InstDEGit="Manjaro asztali környezet telepítése (fejlesztői profilok)"
 _InstDE="Konfigurálatlan asztali környezet telepítése"
 _InstGrDE="Asztali környezet telepítése"
-_InstPBody="A telepítő a választott Manjaro változatnak megfelelő csomaglistát és asztalbeállítás-csomagot fog telepíteni." 
+_InstPBody="A telepítő a választott Manjaro változatnak megfelelő csomaglistát és asztalbeállítás-csomagot fog telepíteni."
 _InstGrMenuGE="Grafikus környezet telepítése"
 _InstGrMenuDM="Képernyőkezelő telepítése"
 
 # Hálózatok Menü
 _InstNMMenuTitle="Hálózati eszközkezelő(k) telepítése"
-_InstNWDrv="Hálózati eszközkezelők"                                                                            
-_SelNWDrv="Válassz hálózati eszközkezelőt"                                                                       
-_InfoNWKernel="A hálózati kártyád eszközkezelője be van építve a kernelbe, \nnem szükséges semmit se telepítened." 
+_InstNWDrv="Hálózati eszközkezelők"
+_SelNWDrv="Válassz hálózati eszközkezelőt"
+_InfoNWKernel="A hálózati kártyád eszközkezelője be van építve a kernelbe, \nnem szükséges semmit se telepítened."
 _InstNMMenuBody="További, kiegészítő csomagokra is szükség lehet a hálózati és vezeték nélküli eszközök megfelelő működéséhez. Bizonyos vezeték nélküli eszközök számára további eszközkezelőkre is szükség lehet."
 _InstNMMenuPkg="Csomagok telepítése vezeték nélküli eszközökhöz"
 _InstNMMenuNM="Hálózatkezelő alkalmazás telepítése"
@@ -483,9 +483,9 @@ _MMTitle="Főmenü"
 _MMBody="Minden lépést SORRENDBEN kell követned. A nem kötelező lépések opcionálisnak vannak jelölve.\nMiután elkészültél, válaszd a Kész gombot a telepítés befejezéséhez."
 
 # Final Check
-_BaseCheck="Alaprendszer nincs telepítve!"                   
-_BootlCheck="Rendszertöltő nincs telepítve!"            
-_FstabCheck="Nincs FSTAB létrehozva!"          
+_BaseCheck="Alaprendszer nincs telepítve!"
+_BootlCheck="Rendszertöltő nincs telepítve!"
+_FstabCheck="Nincs FSTAB létrehozva!"
 _GCCheck="Nincs grafikus illesztőprogram telepítve!"
 _LocaleCheck="A helyi nyelv nincs beállítva!"
 _RootCheck="Nincs rendszergazda jelszó beállítva!"
@@ -493,7 +493,7 @@ _UserCheck="Nincs(enek) felhasználói fiók(ok) létrehozva!"
 
 # Telepítő bezárása
 _CloseInstBody="Bezárod a telepítőt?"
-_LogInfo="El akarod menteni a telepítés-naplót? \nItt lesz megtalálható a telepített rendszerben:"  
+_LogInfo="El akarod menteni a telepítés-naplót? \nItt lesz megtalálható a telepített rendszerben:"
 
 # Chroot
 _ChrootReturn="\nMost chroot-olni fogsz a telepített rendszerbe, melyen változtatásokat hajthatsz végre, majdnem úgy mintha betöltötted volna a rendszert.\n\nGépelj exit-et, hogy kilépj a chroot-ból és fg-t, hogy visszatérj a telepítőhöz.\n "
@@ -523,12 +523,12 @@ _MMNewBody="Miután az előkészületi részben csatoltad a partíciókat, vála
 _SysRescTitle="System Rescue" # translate me !
 _SysRescBody="This menu is collection of tools to help restore broken system to full functionality." # translate me !
 _RmPkgs="Remove packages" # translate me !
-_RmPkgsMsg="Search packages by typing their name.  
+_RmPkgsMsg="Search packages by typing their name.
 Press tab to select multiple packages" # translate me !
 _RmPkgsPrmpt="Package to remove" # translate me !
 _AddPkgsPrmpt="Package" # translate me !
-_AddPkgs="Choose any extra packages you would like to add. 
-Search packages by typing their name. 
+_AddPkgs="Choose any extra packages you would like to add.
+Search packages by typing their name.
 Press tab to select multiple packages and proceed with Enter." # translate me !
 
 #Extra

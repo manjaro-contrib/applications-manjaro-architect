@@ -1,7 +1,7 @@
 # manjaro-architect
 CLI net-installer for Manjarolinux, forked from Carl Duff's Architect
 
-This installer provides netinstallation for different manjaro editions. It sources the iso-profiles git repo, so it should be always up to date. 
+This installer provides netinstallation for different manjaro editions. It sources the iso-profiles git repo, so it should be always up to date.
 
 **menu overview of v0.9.10:**
 
@@ -12,7 +12,7 @@ Main Menu
 |   ├── Set Virtual Console
 |   ├── List Devices
 |   ├── Partition Disk
-|   ├── RAID 
+|   ├── RAID
 |   ├── LUKS Encryption
 |   ├── Logical Volume Management
 |   ├── Mount Partitions

@@ -1,7 +1,7 @@
 ##
-## 							
-## Arquivo de Tradução Português (Portugal) (Architect 2.0)		
-##								
+##
+## Arquivo de Tradução Português (Portugal) (Architect 2.0)
+##
 ##
 ##  Escrito por Carl Duff (27-Fev-2016)
 ##
@@ -246,7 +246,7 @@ _NUsrErrTitle="Erro no Nome do Usuário"
 _NUsrErrBody="Um nome de usuário incorrecto foi inserido. Por favor, tente novamente.."
 
 # Definir Usuário
-_PassNUsrBody="Insira a senha para"  
+_PassNUsrBody="Insira a senha para"
 _NUsrSetBody="Criando usuários e definindo grupos..."
 _DefShell="Choose the default."   # translate me !
 
@@ -521,12 +521,12 @@ _MMNewBody="After mounting partitions in preparation section, select your instal
 _SysRescTitle="System Rescue" # translate me !
 _SysRescBody="This menu is collection of tools to help restore broken system to full functionality." # translate me !
 _RmPkgs="Remove packages" # translate me !
-_RmPkgsMsg="Search packages by typing their name.  
+_RmPkgsMsg="Search packages by typing their name.
 Press tab to select multiple packages" # translate me !
 _RmPkgsPrmpt="Package to remove" # translate me !
 _AddPkgsPrmpt="Package" # translate me !
-_AddPkgs="Choose any extra packages you would like to add. 
-Search packages by typing their name. 
+_AddPkgs="Choose any extra packages you would like to add.
+Search packages by typing their name.
 Press tab to select multiple packages and proceed with Enter." # translate me !
 
 #Extra

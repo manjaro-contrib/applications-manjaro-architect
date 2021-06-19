@@ -14,7 +14,7 @@ edit_configs() {
 
     local PARENT="$FUNCNAME"
     # Clear the file variables
-    local options=() functions=("-") i=0 f='' choice=0 fn=''    
+    local options=() functions=("-") i=0 f='' choice=0 fn=''
 
     for f in ${MOUNTPOINT}/home/*/.extend.xinitrc; do
         ((i++))
@@ -55,17 +55,17 @@ edit_configs() {
         ((i++))
         options+=( $i "refind_linux.conf" )
         functions+=( "nano ${MOUNTPOINT}/boot/refind_linux.conf" )
-    fi    
+    fi
     if [[ -e ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/refind_linux.conf ]]; then
         ((i++))
         options+=( $i "refind.conf" )
         functions+=( "nano ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/refind.conf" )
-    fi    
+    fi
     if [[ -e ${MOUNTPOINT}${UEFI_MOUNT}/loader/loader.conf ]]; then
         ((i++))
         options+=( $i "systemd-boot" )
         functions+=( "nano ${MOUNTPOINT}${UEFI_MOUNT}/loader/entries/*" )
-    fi    
+    fi
     if [[ -e ${MOUNTPOINT}/etc/hostname ]]; then
         ((i++))
         options+=( $i "hostname" )
@@ -140,7 +140,7 @@ edit_configs() {
     ((i++))
 
     shopt -u nullglob
- 
+
     while ((1)); do
         ssubmenu 13
         DIALOG " $_SeeConfOptTitle " --default-item ${HIGHLIGHT_SSUB} --menu "\n$_SeeConfOptBody\n " 0 0 $i \
@@ -150,9 +150,9 @@ edit_configs() {
 
         case "$choice" in
             0) break ;;                      # btn cancel
-            *)  
+            *)
                 fn="${functions[$choice]}"   # find attach working function in array
                 [ -n "$fn" ] && $fn
-        esac        
+        esac
     done
 }

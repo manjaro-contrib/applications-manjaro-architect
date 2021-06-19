@@ -51,7 +51,7 @@ setup_network_drivers() {
             arch_chroot "mhwd -a pci nonfree 0200" 2>$ERR
             check_for_error "$FUNCNAME nonfree" $?
             ;;
-        "3") if [[ $(mhwd -l | awk '/ network-/' | wc -l) -eq 0 ]]; then 
+        "3") if [[ $(mhwd -l | awk '/ network-/' | wc -l) -eq 0 ]]; then
                 DIALOG " $_InstNWDrv " --msgbox "\n$_InfoNWKernel\n " 0 0
             else
                 DIALOG " $_InstGrDrv " --checklist "\n$_UseSpaceBar\n " 0 0 12 \
@@ -71,7 +71,7 @@ setup_network_drivers() {
 }
 
 install_network_drivers() {
-    if [[ $(mhwd -l | awk '/network-/' | wc -l) -gt 0 ]]; then 
+    if [[ $(mhwd -l | awk '/network-/' | wc -l) -gt 0 ]]; then
         for driver in $(mhwd -l | awk '/^network-/{print $1}'); do
             arch_chroot "mhwd -f -i pci ${driver}" 2>$ERR
             check_for_error "install ${driver}" $?
@@ -178,7 +178,7 @@ install_manjaro_de_wm() {
         clear
         # Source the iso-profile
         profile=$(echo $PROFILES/*/$(cat /tmp/.desktop)/profile.conf)
-        . $profile        
+        . $profile
         overlay=$(echo $PROFILES/*/$(cat /tmp/.desktop)/desktop-overlay/)
         echo $displaymanager > /tmp/.display-manager
 
@@ -194,7 +194,7 @@ install_manjaro_de_wm() {
         set -o pipefail
         if $hostcache; then
             basestrap ${MOUNTPOINT} $(cat /mnt/.desktop) 2>$ERR |& tee /tmp/basestrap.log
-        else 
+        else
             basestrap -c ${MOUNTPOINT} $(cat /mnt/.desktop) 2>$ERR |& tee /tmp/basestrap.log
         fi
         local err=$?
@@ -249,7 +249,7 @@ install_desktop() {
     F2FS_CHECK=$(echo "f2fs-tools" "" off)
     mhwd-kernel -l | awk '/linux/ {print $2}' > /tmp/.available_kernels
     kernels=$(cat /tmp/.available_kernels)
-    
+
     # Create the base list of packages
     echo "" > /mnt/.base
 
@@ -321,7 +321,7 @@ install_desktop() {
     else
         basestrap -c ${MOUNTPOINT} $(cat /mnt/.base) 2>$ERR |& tee /tmp/basestrap.log
     fi
-    
+
     local err=$?
     set +o pipefail
     check_for_error "install basepkgs" $err || {
@@ -339,7 +339,7 @@ install_desktop() {
 
     # mkinitcpio handling for specific filesystems
     case $(findmnt -ln -o FSTYPE ${MOUNTPOINT}) in
-        btrfs)  
+        btrfs)
             BTRFS_ROOT=1
             sed -e '/^HOOKS=/s/\ fsck//g' -e '/^MODULES=/s/"$/ btrfs"/g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
             check_for_error "root on btrfs volume. Amend mkinitcpio."
@@ -367,24 +367,24 @@ install_desktop() {
 
             ;;
     esac
-    
-    
+
+
     # check to see if raid is needed for boot
     # if mount point is on raid then it is needed
     if [[ $(lsblk -lno TYPE,MOUNTPOINT | grep -E "raid.*${MOUNTPOINT}" | wc -l)> 0 ]]; then
         raid_needed=true
-        
+
     # put all the lines of lsblk, before the mountpoint, into an array
     # iterate through the array backwards util a partition is reached
-    # if raid was involved anywere between the mountpoint and partition, 
+    # if raid was involved anywere between the mountpoint and partition,
     # then inital ramdisk configuration for raid is need
     else
-    
+
         old_ifs="$IFS"
         IFS=$'\n'
         lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed  "/\/${MOUNTPOINT:1}$/q"))
         IFS="$old_ifs"
-        
+
         for (( i=${#lsblk_lines[@]}-1 ; i>=0 ; i-- )) ; do
             if [[ $(echo ${lsblk_lines[i]} | grep "^lvm" | wc -l) > 0 ]]; then
                     sed -i '/lvm2/b; s/\<block\>/& lvm2/' ${MOUNTPOINT}/etc/mkinitcpio.conf
@@ -405,17 +405,17 @@ install_desktop() {
                     break
             fi
         done
-        
+
     fi
-    
-    
+
+
     # add mkinitcpio raid binary and hook, if root partition is on raid
     if [ "$raid_needed" = true ]; then
 
         # auto assemble raid
         mdadm --detail --scan >> ${MOUNTPOINT}/etc/mdadm.conf
-        
-        # add raid initramfs hook 
+
+        # add raid initramfs hook
         sed -i 's/\<block\>/& mdadm_udev/' ${MOUNTPOINT}/etc/mkinitcpio.conf
         binaries_line_number=$(grep -n "^BINARIES=(" ${MOUNTPOINT}/etc/mkinitcpio.conf | cut -f1 -d':')
         sed -i "${binaries_line_number}s/^\(.\{10\}\)/\1mdmon/" ${MOUNTPOINT}/etc/mkinitcpio.conf
@@ -423,14 +423,14 @@ install_desktop() {
         # get newest kernel and initramfs
         newest_kernel=$(ls ${MOUNTPOINT}/lib/modules | grep '^[0-9]' | sort | tail -n 1)
         newest_initramfs=$(ls ${MOUNTPOINT}/boot | grep "initramfs" | grep -v "fallback"| sort | tail -n 1)
-        
+
         # initramfs needs to be recomiled with raid support
         manjaro-chroot ${MOUNTPOINT} mkinitcpio -c /etc/mkinitcpio.conf -g /boot/${newest_initramfs} -k ${newest_kernel}
-    
-    fi    
-    
+
+    fi
+
     recheck_luks
-    
+
     # add luks and lvm hooks as needed
     ([[ $LVM -eq 1 ]] && [[ $LUKS -eq 0 ]]) && { sed -i 's/block filesystems/block lvm2 filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add lvm2 hook" $?; }
     ([[ $LVM -eq 0 ]] && [[ $LUKS -eq 1 ]]) && { sed -i 's/block filesystems keyboard/block consolefont keymap keyboard encrypt filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add luks hook" $?; }
@@ -486,9 +486,9 @@ install_desktop() {
         echo ""
         echo "press Enter to continue"
         read
-    else 
+    else
         install_network_drivers
-    fi  
+    fi
 }
 
 choose_mjr_desk() {
@@ -505,7 +505,7 @@ choose_mjr_desk() {
         clear
         # Source the iso-profile
         profile=$(echo $PROFILES/*/$(cat /tmp/.desktop)/profile.conf)
-        . $profile        
+        . $profile
         overlay=$(echo $PROFILES/*/$(cat /tmp/.desktop)/desktop-overlay/)
         echo $displaymanager > /tmp/.display-manager
 
@@ -513,7 +513,7 @@ choose_mjr_desk() {
         echo "" >> /mnt/.desktop
         DIALOG " $_ExtraPkgTitle " --yesno "\n$_ExtraPkgBody \n " 0 0 && \
         echo "$(pacman -Ssq) $(pacman -Sg)" | fzf -m -e --header="$_AddPkgs" --prompt="$_AddPkgsPrmpt > " --reverse >> /mnt/.desktop && EDIT_PKGS=false
-        
+
     fi
 }
 
@@ -546,7 +546,7 @@ set_sddm_ck() {
 
 setup_modules() {
 
-        echo "KERNEL-headers"  >> /tmp/.modules 
+        echo "KERNEL-headers"  >> /tmp/.modules
     if lsusb | grep -q "0bda:b720"; then
          # For realtek wifi card
          echo "KERNEL-rtl8723bu" >> /tmp/.modules
@@ -555,7 +555,7 @@ setup_modules() {
     if systemd-detect-virt | grep -q "oracle"; then
          # For virtualbox
          echo "KERNEL-virtualbox-guest-modules" >> /tmp/.modules
-    fi 
+    fi
 
     if dmidecode -t system | grep -q -i "ThinkPad"; then
         # For thinkpads
@@ -566,7 +566,7 @@ setup_modules() {
         # For broadcom  wifi card
         echo "KERNEL-broadcom-wl" >> /tmp/.modules
     fi
-    
+
     if lspci | grep -i -q ralink; then
         # For ralink  wifi card
         echo "KERNEL-rt3562sta" >> /tmp/.modules
