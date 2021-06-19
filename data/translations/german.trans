@@ -453,7 +453,7 @@ _InstNMMenuBody="Für Netzwerk- und Wireless-Geräte sind möglicherweise zusät
 _InstNMMenuPkg="Installiere Wireless Treiber Pakete"
 _InstNMMenuNM="Install Network Connection Manager" # translate me !
 _InstNMMenuCups="CUPS / Drucker-Pakete installieren" 
-_InstNMMenuPkgBody="Key wifi packages will be pre-checked if a wireless device was detected. If unsure about additional firmware, all packages can be installed." # translate me !
+_InstNMMenuPkgBody="Die wichtigsten WLAN-Pakete werden vorab geprüft, wenn ein drahtloses Gerät erkannt wurde. Wenn Sie sich bei zusätzlicher Firmware unsicher sind, können alle Pakete installiert werden."
 _SeeWirelessDev="Drahtloses Gerät anzeigen (optional)"
 _WirelessShowTitle="Drahtloses Gerät"
 _WirelessErrBody="Kein Drahtloses Gerät."
@@ -540,7 +540,7 @@ _SetSwap="Swap-Konfiguration"
 _AutologEnable="Automatische Anmeldung aktivieren"
 _HibrnEnable="Ruhezustand einrichten/aktivieren"
 _LogMenu="Systemprotokolle anzeigen"
-_LogBody="Parse system logs with fzf" # translate me !
+_LogBody="Analysieren von Systemprotokollen mit fzf"
 _DataRecMenu="Datenwiederherstellung"
 _DataRecBody="Verschiedene Tools zur Datensicherung und wiederherstellung"
 
