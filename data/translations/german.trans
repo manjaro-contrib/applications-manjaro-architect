@@ -452,13 +452,10 @@ _InfoNWKernel="Unterstützung für die Netzwerkkarte ist im Kernel eingebaut\nKe
 _InstNMMenuBody="Für Netzwerk- und Wireless-Geräte sind möglicherweise zusätzliche Pakete erforderlich. Einige drahtlose Geräte benötigen möglicherweise auch zusätzliche Firmware, um zu funktionieren."
 _InstNMMenuPkg="Installiere Wireless Treiber Pakete"
 _InstNMMenuNM="Install Network Connection Manager" # translate me !
-<<<<<<< HEAD
-_InstNMMenuCups="CUPS / Drucker-Pakete installieren"
-_InstNMMenuPkgBody="Key wifi packages will be pre-checked if a wireless device was detected. If unsure about additional firmware, all packages can be installed." # translate me !
-=======
+
 _InstNMMenuCups="CUPS / Drucker-Pakete installieren" 
 _InstNMMenuPkgBody="Die wichtigsten WLAN-Pakete werden vorab geprüft, wenn ein drahtloses Gerät erkannt wurde. Wenn Sie sich bei zusätzlicher Firmware unsicher sind, können alle Pakete installiert werden."
->>>>>>> maintainance
+
 _SeeWirelessDev="Drahtloses Gerät anzeigen (optional)"
 _WirelessShowTitle="Drahtloses Gerät"
 _WirelessErrBody="Kein Drahtloses Gerät."
