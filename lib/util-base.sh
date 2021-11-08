@@ -590,7 +590,7 @@ install_refind() {
     # If root is on exotic filesystem, add drivers
     rootfs=$(mount | awk '/\/mnt / {print $5}')
     case $rootfs in
-        nilfs2|xfs|jfs) cp /usr/share/refind/drivers_x64/"$rootfs"_x64.fi ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/drivers_x64/
+        nilfs2|xfs|jfs) cp /usr/share/refind/drivers_x64/"$rootfs"_x64.efi ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/drivers_x64/
             ;;
     esac
     # Mount as rw
