@@ -192,7 +192,8 @@ _MirrorlistBody="Die Mirrorliste enthält die Adressen der Server, von denen Pac
 _RankMirrors="Wählen Sie die gewünschten Mirror mit [Leertaste] oder [Enter] aus und bestätigen Sie mit [OK] unten auf der Seite."
 _MirrorbyCountry="Generiere Mirrorlist für ein Land"
 _MirrorEdit="Manuelle Änderung der Mirrorlist"
-_MirrorRankTitle="Ordne Mirror nach Geschwindigkeit"
+_MirrorRankTitle="Ordne Mirror nach Geschwindigkeit (all)"
+_MirrorRankTitleContinent="Ordne Mirror nach Geschwindigkeit (continent)"
 _MirrorRestTitle="Ursprüngliche Mirrorlist wiederherstellen"
 _MirrorRankBody="Finden der schnellsten Server aus der Mirrorlist"
 _MirrorNoneBody="Eine Kopie der ursprünglichen Mirrorlist konnte nicht gefunden werden."
@@ -452,7 +453,7 @@ _InfoNWKernel="Unterstützung für die Netzwerkkarte ist im Kernel eingebaut\nKe
 _InstNMMenuBody="Für Netzwerk- und Wireless-Geräte sind möglicherweise zusätzliche Pakete erforderlich. Einige drahtlose Geräte benötigen möglicherweise auch zusätzliche Firmware, um zu funktionieren."
 _InstNMMenuPkg="Installiere Wireless Treiber Pakete"
 _InstNMMenuNM="Install Network Connection Manager" # translate me !
-_InstNMMenuCups="CUPS / Drucker-Pakete installieren" 
+_InstNMMenuCups="CUPS / Drucker-Pakete installieren"
 _InstNMMenuPkgBody="Die wichtigsten WLAN-Pakete werden vorab geprüft, wenn ein drahtloses Gerät erkannt wurde. Wenn Sie sich bei zusätzlicher Firmware unsicher sind, können alle Pakete installiert werden."
 _SeeWirelessDev="Drahtloses Gerät anzeigen (optional)"
 _WirelessShowTitle="Drahtloses Gerät"
@@ -511,7 +512,7 @@ _InstDsMenuTitle="Desktop-System installieren"
 <<<<<<< HEAD
 _InstDsMenuBody="Dies installiert eine vollständige Manjaro Edition mit grafischer Oberfläche. Schritte 1-3
 =======
-_InstDsMenuBody="Dies installiert eine vollständige Manjaro Edition mit grafischer Oberfläche. Schritte 1-3 
+_InstDsMenuBody="Dies installiert eine vollständige Manjaro Edition mit grafischer Oberfläche. Schritte 1-3
 >>>>>>> maintainance
 Dies installiert die vollständige Manjaro-Edition mit grafischer Desktop-Umgebung. sind für ein funktionierendes System erforderlich, der Rest optional."
 _InstCsMenuTitle="Individuelles System installieren"
