@@ -552,11 +552,6 @@ setup_modules() {
          echo "KERNEL-rtl8723bu" >> /tmp/.modules
     fi
 
-    if systemd-detect-virt | grep -q "oracle"; then
-         # For virtualbox
-         echo "KERNEL-virtualbox-guest-modules" >> /tmp/.modules
-    fi
-
     if dmidecode -t system | grep -q -i "ThinkPad"; then
         # For thinkpads
         echo "KERNEL-tp_smapi" >> /tmp/.modules
