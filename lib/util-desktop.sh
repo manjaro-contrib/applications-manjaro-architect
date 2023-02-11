@@ -170,7 +170,7 @@ install_manjaro_de_wm() {
 
     # DE/WM Menu
     DIALOG " $_InstDETitle " --radiolist "\n$_InstManDEBody\n$(evaluate_profiles)\n\n$_UseSpaceBar\n " 0 0 14 \
-      $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect" | awk '$0=$0" - off"')  2> /tmp/.desktop
+      $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect|grub|kde-dev" | awk '$0=$0" - off"')  2> /tmp/.desktop
 
     # If something has been selected, install
     if [[ $(cat /tmp/.desktop) != "" ]]; then
@@ -497,7 +497,7 @@ choose_mjr_desk() {
 
     # DE/WM Menu
     DIALOG " $_InstDETitle " --radiolist "\n$_InstManDEBody\n\n$_UseSpaceBar\n " 0 0 15 \
-      $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect" | awk '$0=$0" - off"')  2> /tmp/.desktop
+      $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect|grub|kde-dev" | awk '$0=$0" - off"')  2> /tmp/.desktop
 
     # If something has been selected, install
     if [[ $(cat /tmp/.desktop) != "" ]]; then
