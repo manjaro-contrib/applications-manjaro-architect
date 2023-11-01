@@ -10,8 +10,7 @@ arch=(any)
 url="https://gitlab.manjaro.org/applications/$pkgbase"
 license=(GPL2)
 depends=('bash'
-         'dialog'
-         'dmidecode')
+         'dialog')
 makedepends=('git')
 optdepends=('maia-console'
             'terminus-font')
@@ -36,7 +35,8 @@ package_manjaro-architect() {
          'mhwd'
          'nilfs-utils'
          'pacman-mirrorlist'
-         'parted')
+         'parted'
+         'dmidecode')
     cd $pkgbase
 	make PREFIX=/usr DESTDIR=${pkgdir} install
 }
