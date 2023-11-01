@@ -10,7 +10,8 @@ arch=(any)
 url="https://gitlab.manjaro.org/applications/$pkgbase"
 license=(GPL2)
 depends=('bash'
-         'dialog')
+         'dialog'
+         'dmidecode')
 makedepends=('git')
 optdepends=('maia-console'
             'terminus-font')
