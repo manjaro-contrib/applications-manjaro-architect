@@ -41,8 +41,6 @@ enable_services() {
         fi
     done
     check_for_error "enable $(cat /tmp/.services | tr '\n' ' ')" $?
-    arch_chroot "systemctl disable pacman-init" 2>$ERR
-    check_for_error "disable pacman-init" $?
 
     # enable display manager for systemd
     if [[ "$(cat /tmp/.display-manager)" == lightdm ]]; then
