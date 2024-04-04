@@ -8,7 +8,7 @@ pkgrel=1
 pkgdesc="Manjaro CLI net-installer, forked from the Archlinux Architect"
 arch=('any')
 url="https://gitlab.manjaro.org/applications/$pkgbase"
-license=('GPL2')
+license=('GPL-2.0-or-later')
 depends=('bash'
          'dialog')
 makedepends=('git')
