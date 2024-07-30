@@ -556,11 +556,11 @@ _HostCacheBody="Do you want to use the pacman cache of the running system instea
 _PrepRAID="RAID (optional)"
 
 _RAIDLevelTitle="Select a RAID level."
-_RAIDLevel0="disk striping"
-_RAIDLevel1="mirroring"
-_RAIDLevel5="distributed parity, (1 drive tolerance, requires 3 disks)"
-_RAIDLevel6="double parity, (2 drive tolerance, requires 4 disks)"
-_RAIDLevel10="raid 1+0, (requires 4 disks)"
+_RAIDLevel0="RAID0 (striping)"
+_RAIDLevel1="RAID1 (mirroring)"
+_RAIDLevel5="RAID5 (1 drive tolerance, requires 3 disks)"
+_RAIDLevel6="RAID6 (2 drive tolerance, requires 4 disks)"
+_RAIDLevel10="RAID 1+0 (requires 4 disks)"
 
 _PartitionSelectTitle="Partion Select"
 _PartitionSelectDescription="Select the partitions you want to use for this RAID array."
