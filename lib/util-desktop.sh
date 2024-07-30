@@ -1,4 +1,4 @@
-# !/bin/bash
+#!/bin/bash
 #
 # Architect Installation Framework (2016-2017)
 #
@@ -12,7 +12,7 @@
 
 setup_graphics_card() {
     DIALOG " $_GCDetBody " --radiolist "\n$_UseSpaceBar\n " 0 0 12 \
-      $(mhwd -l | awk '/ video-/{print $1}' | awk '$0=$0" - off"' | sort | uniq)  2>/tmp/.driver || return 0
+        $(mhwd -l | awk '/ video-/{print $1}' | awk '$0=$0" - off"' | sort | uniq) 2>/tmp/.driver || return 0
 
     if [[ $(cat /tmp/.driver) != "" ]]; then
         clear
@@ -38,35 +38,38 @@ setup_graphics_card() {
 
 setup_network_drivers() {
     DIALOG " $_InstNWDrv " --menu "\n " 0 0 3 \
-          "1" "$_InstFree" \
-          "2" "$_InstProp" \
-          "3" "$_SelNWDrv" 2>${ANSWER} || return 0
+        "1" "$_InstFree" \
+        "2" "$_InstProp" \
+        "3" "$_SelNWDrv" 2>${ANSWER} || return 0
 
     case $(cat ${ANSWER}) in
-        "1") clear
-            arch_chroot "mhwd -a pci free 0200" 2>$ERR
-            check_for_error "$FUNCNAME free" $?
-            ;;
-        "2") clear
-            arch_chroot "mhwd -a pci nonfree 0200" 2>$ERR
-            check_for_error "$FUNCNAME nonfree" $?
-            ;;
-        "3") if [[ $(mhwd -l | awk '/ network-/' | wc -l) -eq 0 ]]; then
-                DIALOG " $_InstNWDrv " --msgbox "\n$_InfoNWKernel\n " 0 0
-            else
-                DIALOG " $_InstGrDrv " --checklist "\n$_UseSpaceBar\n " 0 0 12 \
-                  $(mhwd -l | awk '/ network-/{print $1}' |awk '$0=$0" - off"')  2> /tmp/.network_driver || return 0
+    "1")
+        clear
+        arch_chroot "mhwd -a pci free 0200" 2>$ERR
+        check_for_error "$FUNCNAME free" $?
+        ;;
+    "2")
+        clear
+        arch_chroot "mhwd -a pci nonfree 0200" 2>$ERR
+        check_for_error "$FUNCNAME nonfree" $?
+        ;;
+    "3")
+        if [[ $(mhwd -l | awk '/ network-/' | wc -l) -eq 0 ]]; then
+            DIALOG " $_InstNWDrv " --msgbox "\n$_InfoNWKernel\n " 0 0
+        else
+            DIALOG " $_InstGrDrv " --checklist "\n$_UseSpaceBar\n " 0 0 12 \
+                $(mhwd -l | awk '/ network-/{print $1}' | awk '$0=$0" - off"') 2>/tmp/.network_driver || return 0
 
-                if [[ $(cat /tmp/.driver) != "" ]]; then
-                    clear
-                    arch_chroot "mhwd -f -i pci $(cat /tmp/.network_driver)" 2>$ERR
-                    check_for_error "install $(cat /tmp/.network_driver)" $? || return 1
-                else
-                    DIALOG " $_ErrTitle " --msgbox "\nNo network driver selected\n " 0 0
-                    check_for_error "No network-driver selected."
-                fi
+            if [[ $(cat /tmp/.driver) != "" ]]; then
+                clear
+                arch_chroot "mhwd -f -i pci $(cat /tmp/.network_driver)" 2>$ERR
+                check_for_error "install $(cat /tmp/.network_driver)" $? || return 1
+            else
+                DIALOG " $_ErrTitle " --msgbox "\nNo network driver selected\n " 0 0
+                check_for_error "No network-driver selected."
             fi
-            ;;
+        fi
+        ;;
     esac
 }
 
@@ -116,8 +119,8 @@ install_all_drivers() {
     sed -i '/virtualbox/d' /tmp/.all_drivers
     grep "KERNEL-" /tmp/.all_drivers > /tmp/.kernel_dependent
     for kernel in $(cat /tmp/.chosen_kernels); do
-            cat /tmp/.kernel_dependent | sed "s/KERNEL/\n$kernel/g" >> /tmp/.all_drivers
-            echo "" >> /tmp/.all_drivers
+        cat /tmp/.kernel_dependent | sed "s/KERNEL/\n$kernel/g" >> /tmp/.all_drivers
+        echo "" >> /tmp/.all_drivers
     done
     sed -i '/KERNEL-/d' /tmp/.all_drivers
     if $hostcache; then
@@ -142,9 +145,9 @@ set_xkbmap() {
     done
 
     DIALOG " $_PrepKBLayout " --menu "\n$_XkbmapBody\n " 0 0 16 ${XKBMAP_LIST} 2>${ANSWER} || return 0
-    XKBMAP=$(cat ${ANSWER} |sed 's/_.*//')
+    XKBMAP=$(cat ${ANSWER} | sed 's/_.*//')
     echo -e "Section "\"InputClass"\"\nIdentifier "\"system-keyboard"\"\nMatchIsKeyboard "\"on"\"\nOption "\"XkbLayout"\" "\"${XKBMAP}"\"\nEndSection" \
-      > ${MOUNTPOINT}/etc/X11/xorg.conf.d/00-keyboard.conf 2>$ERR
+        > ${MOUNTPOINT}/etc/X11/xorg.conf.d/00-keyboard.conf 2>$ERR
     check_for_error "$FUNCNAME ${XKBMAP}" "$?"
 }
 
@@ -170,7 +173,7 @@ install_manjaro_de_wm() {
 
     # DE/WM Menu
     DIALOG " $_InstDETitle " --radiolist "\n$_InstManDEBody\n$(evaluate_profiles)\n\n$_UseSpaceBar\n " 0 0 14 \
-      $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect|grub|kde-dev" | awk '$0=$0" - off"')  2> /tmp/.desktop
+        $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect|grub|kde-dev" | awk '$0=$0" - off"') 2> /tmp/.desktop
 
     # If something has been selected, install
     if [[ $(cat /tmp/.desktop) != "" ]]; then
@@ -257,8 +260,8 @@ install_desktop() {
     while ((loopmenu)); do
         # Choose kernel and possibly base-devel
         DIALOG " $_InstBseTitle " --checklist "\n$_InstStandBseBody$_UseSpaceBar\n " 0 0 15 \
-          "yay + base-devel" "-" off \
-          $(cat /tmp/.available_kernels | awk '$0=$0" - off"') 2>${PACKAGES} || { loopmenu=0; return 0; }
+            "yay + base-devel" "-" off \
+            $(cat /tmp/.available_kernels | awk '$0=$0" - off"') 2>${PACKAGES} || { loopmenu=0; return 0; }
         if [[ ! $(grep "linux" ${PACKAGES}) ]]; then
             # Check if a kernel is already installed
             ls ${MOUNTPOINT}/boot/*.img >/dev/null 2>&1
@@ -278,8 +281,8 @@ install_desktop() {
         fi
     done
 
-#    local zfs_is_checked
-#    [[ $ZFS == 1 ]] && zfs_is_checked="on" || zfs_is_checked="off"
+    #    local zfs_is_checked
+    #    [[ $ZFS == 1 ]] && zfs_is_checked="on" || zfs_is_checked="off"
 
     # Choose wanted kernel modules
     # DIALOG " $_ChsAddPkgs " --checklist "\n$_UseSpaceBar\n " 0 0 12 \
@@ -294,7 +297,7 @@ install_desktop() {
     #   "KERNEL-virtualbox-host-modules" "-" off \
     #   "KERNEL-spl" "-" $zfs_is_checked \
     #   "KERNEL-zfs" "-" $zfs_is_checked 2>/tmp/.modules || return 0
-      setup_modules
+    setup_modules
 
     if [[ $(cat /tmp/.modules) != "" ]]; then
         check_for_error "modules: $(cat /tmp/.modules)"
@@ -325,53 +328,53 @@ install_desktop() {
     local err=$?
     set +o pipefail
     check_for_error "install basepkgs" $err || {
-        DIALOG " $_InstBseTitle " --msgbox "\n$_InstFail\n " 0 0; HIGHLIGHT_SUB=2;
+        DIALOG " $_InstBseTitle " --msgbox "\n$_InstFail\n " 0 0
+        HIGHLIGHT_SUB=2
         if [[ $err == 255 ]]; then
             cat /tmp/basestrap.log
             read -n1 -s # or ? exit $err
         fi
-        return 1;
+        return 1
     }
 
     # copy keymap and consolefont settings to target
-        echo -e "KEYMAP=$(ini linux.keymap)\nFONT=$(ini linux.font)" > ${MOUNTPOINT}/etc/vconsole.conf
-        check_for_error "configure vconsole"
+    echo -e "KEYMAP=$(ini linux.keymap)\nFONT=$(ini linux.font)" > ${MOUNTPOINT}/etc/vconsole.conf
+    check_for_error "configure vconsole"
 
     # mkinitcpio handling for specific filesystems
     case $(findmnt -ln -o FSTYPE ${MOUNTPOINT}) in
-        btrfs)
-            BTRFS_ROOT=1
-            sed -e '/^HOOKS=/s/\ fsck//g' -e '/^MODULES=/s/"$/ btrfs"/g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-            check_for_error "root on btrfs volume. Amend mkinitcpio."
-            # Adjust tlp settings to avoid filesystem corruption
-            if [[ -e /mnt/etc/default/tlp ]]; then
-                sed -i 's/SATA_LINKPWR_ON_BAT.*/SATA_LINKPWR_ON_BAT=max_performance/' /mnt/etc/default/tlp
-            fi
-            ;;
-        nilfs2)
+    btrfs)
+        BTRFS_ROOT=1
+        sed -e '/^HOOKS=/s/\ fsck//g' -e '/^MODULES=/s/"$/ btrfs"/g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
+        check_for_error "root on btrfs volume. Amend mkinitcpio."
+        # Adjust tlp settings to avoid filesystem corruption
+        if [[ -e /mnt/etc/default/tlp ]]; then
+            sed -i 's/SATA_LINKPWR_ON_BAT.*/SATA_LINKPWR_ON_BAT=max_performance/' /mnt/etc/default/tlp
+        fi
+        ;;
+    nilfs2)
+        sed -e '/^HOOKS=/s/\ fsck//g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
+        check_for_error "root on nilfs2 volume. Amend mkinitcpio."
+        ;;
+    zfs)
+        ZFS_ROOT=1
+        # the order is important here so strip out what we want changed and put it back in the correct order
+        sed -e '/^HOOKS=/s/\ filesystems//g' -e '/^HOOKS=/s/\ keyboard/\ keyboard\ zfs\ filesystems/g' -e '/^HOOKS=/s/\ fsck//g' -e '/^FILES=/c\FILES=("/usr/lib/libgcc_s.so.1")' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
+        check_for_error "root on zfs volume. Amend mkinitcpio."
+        ;;
+    *)
+        if $FSCK_HOOK; then
+            # Remove fsck unless chosen otherwise
             sed -e '/^HOOKS=/s/\ fsck//g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-            check_for_error "root on nilfs2 volume. Amend mkinitcpio."
-            ;;
-        zfs)
-            ZFS_ROOT=1
-            # the order is important here so strip out what we want changed and put it back in the correct order
-            sed -e '/^HOOKS=/s/\ filesystems//g' -e '/^HOOKS=/s/\ keyboard/\ keyboard\ zfs\ filesystems/g' -e '/^HOOKS=/s/\ fsck//g' -e '/^FILES=/c\FILES=("/usr/lib/libgcc_s.so.1")' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-            check_for_error "root on zfs volume. Amend mkinitcpio."
-            ;;
-        *)
-            if $FSCK_HOOK; then
-                # Remove fsck unless chosen otherwise
-                sed -e '/^HOOKS=/s/\ fsck//g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-                check_for_error "no fsck specified. Removing fsck hook from mkinitcpio.conf."
-            fi
+            check_for_error "no fsck specified. Removing fsck hook from mkinitcpio.conf."
+        fi
 
-            ;;
+        ;;
     esac
-
 
     # check to see if raid is needed for boot
     # if mount point is on raid then it is needed
-    if [[ $(lsblk -lno TYPE,MOUNTPOINT | grep -E "raid.*${MOUNTPOINT}" | wc -l)> 0 ]]; then
+    if [[ $(lsblk -lno TYPE,MOUNTPOINT | grep -E "raid.*${MOUNTPOINT}" | wc -l) > 0 ]]; then
         raid_needed=true
 
     # put all the lines of lsblk, before the mountpoint, into an array
@@ -382,32 +385,31 @@ install_desktop() {
 
         old_ifs="$IFS"
         IFS=$'\n'
-        lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed  "/\/${MOUNTPOINT:1}$/q"))
+        lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed "/\/${MOUNTPOINT:1}$/q"))
         IFS="$old_ifs"
 
-        for (( i=${#lsblk_lines[@]}-1 ; i>=0 ; i-- )) ; do
+        for ((i = ${#lsblk_lines[@]} - 1; i >= 0; i--)); do
             if [[ $(echo ${lsblk_lines[i]} | grep "^lvm" | wc -l) > 0 ]]; then
-                    sed -i '/lvm2/b; s/\<block\>/& lvm2/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    continue
+                sed -i '/lvm2/b; s/\<block\>/& lvm2/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                continue
             fi
             if [[ $(echo ${lsblk_lines[i]} | grep "^crypt" | wc -l) > 0 ]]; then
-                    sed -i '/encrypt/b; s/\<block\>/& encrypt/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    sed -i '/keymap/b; s/\<autodetect\>/& keymap/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    sed -i '/keyboard/b; s/\<autodetect\>/& keyboard/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    continue
+                sed -i '/encrypt/b; s/\<block\>/& encrypt/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                sed -i '/keymap/b; s/\<autodetect\>/& keymap/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                sed -i '/keyboard/b; s/\<autodetect\>/& keyboard/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                continue
             fi
             if [[ $(echo ${lsblk_lines[i]} | grep "^raid" | wc -l) > 0 ]]; then
-                    raid_needed=true
-                    raid_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
-                    continue
+                raid_needed=true
+                raid_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
+                continue
             fi
             if [[ $(echo ${lsblk_lines[i]} | grep "^part" | wc -l) > 0 ]]; then
-                    break
+                break
             fi
         done
 
     fi
-
 
     # add mkinitcpio raid binary and hook, if root partition is on raid
     if [ "$raid_needed" = true ]; then
@@ -422,7 +424,7 @@ install_desktop() {
 
         # get newest kernel and initramfs
         newest_kernel=$(ls ${MOUNTPOINT}/lib/modules | grep '^[0-9]' | sort | tail -n 1)
-        newest_initramfs=$(ls ${MOUNTPOINT}/boot | grep "initramfs" | grep -v "fallback"| sort | tail -n 1)
+        newest_initramfs=$(ls ${MOUNTPOINT}/boot | grep "initramfs" | grep -v "fallback" | sort | tail -n 1)
 
         # initramfs needs to be recomiled with raid support
         manjaro-chroot ${MOUNTPOINT} mkinitcpio -c /etc/mkinitcpio.conf -g /boot/${newest_initramfs} -k ${newest_kernel}
@@ -432,7 +434,7 @@ install_desktop() {
     recheck_luks
 
     # add luks and lvm hooks as needed
-    ([[ $LVM -eq 1 ]] && [[ $LUKS -eq 0 ]]) && { sed -i 's/block filesystems/block lvm2 filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add lvm2 hook" $?; }
+     ([[ $LVM -eq 1 ]] && [[ $LUKS -eq 0 ]]) && { sed -i 's/block filesystems/block lvm2 filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add lvm2 hook" $?; }
     ([[ $LVM -eq 0 ]] && [[ $LUKS -eq 1 ]]) && { sed -i 's/block filesystems keyboard/block consolefont keymap keyboard encrypt filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add luks hook" $?; }
     [[ $((LVM + LUKS)) -eq 2 ]] && { sed -i 's/block filesystems keyboard/block consolefont keymap keyboard encrypt lvm2 filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add lvm/luks hooks" $?; }
 
@@ -456,10 +458,9 @@ install_desktop() {
     touch /mnt/.base_installed
     check_for_error "base installed succesfully."
 
-
     ## Setup desktop
     if [[ $(cat /tmp/.desktop) != "" ]]; then
-    # copy the profile overlay to the new root
+        # copy the profile overlay to the new root
         echo "Copying overlay files to the new root"
         cp -r "$overlay"* ${MOUNTPOINT} 2>$ERR
         check_for_error "copy overlay" "$?"
@@ -497,7 +498,7 @@ choose_mjr_desk() {
 
     # DE/WM Menu
     DIALOG " $_InstDETitle " --radiolist "\n$_InstManDEBody\n\n$_UseSpaceBar\n " 0 0 15 \
-      $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect|grub|kde-dev" | awk '$0=$0" - off"')  2> /tmp/.desktop
+        $(echo $PROFILES/{manjaro,community}/* | xargs -n1 | cut -f7 -d'/' | grep -vE "netinstall|architect|grub|kde-dev" | awk '$0=$0" - off"') 2> /tmp/.desktop
 
     # If something has been selected, install
     if [[ $(cat /tmp/.desktop) != "" ]]; then
@@ -512,7 +513,7 @@ choose_mjr_desk() {
         cat $(echo $PROFILES/*/$(cat /tmp/.desktop)/Packages-Desktop) > /mnt/.desktop
         echo "" >> /mnt/.desktop
         DIALOG " $_ExtraPkgTitle " --yesno "\n$_ExtraPkgBody \n " 0 0 && \
-        echo "$(pacman -Ssq) $(pacman -Sg)" | fzf -m -e --header="$_AddPkgs" --prompt="$_AddPkgsPrmpt > " --reverse >> /mnt/.desktop && EDIT_PKGS=false
+            echo "$(pacman -Ssq) $(pacman -Sg)" | fzf -m -e --header="$_AddPkgs" --prompt="$_AddPkgsPrmpt > " --reverse >> /mnt/.desktop && EDIT_PKGS=false
 
     fi
 }
@@ -523,33 +524,33 @@ set_lightdm_greeter() {
         name=${g##*/}
         name=${name%%.*}
         case ${name} in
-            lightdm-gtk-greeter)
-                break
-                ;;
-            lightdm-*-greeter)
-                sed -i -e "s/^.*greeter-session=.*/greeter-session=${name}/" /mnt/etc/lightdm/lightdm.conf
-                ;;
+        lightdm-gtk-greeter)
+            break
+            ;;
+        lightdm-*-greeter)
+            sed -i -e "s/^.*greeter-session=.*/greeter-session=${name}/" /mnt/etc/lightdm/lightdm.conf
+            ;;
         esac
     done
 }
 
 set_sddm_ck() {
     local halt='/usr/bin/shutdown -h -P now' \
-      reboot='/usr/bin/shutdown -r now'
+        reboot='/usr/bin/shutdown -r now'
     sed -e "s|^.*HaltCommand=.*|HaltCommand=${halt}|" \
-      -e "s|^.*RebootCommand=.*|RebootCommand=${reboot}|" \
-      -e "s|^.*MinimumVT=.*|MinimumVT=7|" \
-      -i "/mnt/etc/sddm.conf"
+        -e "s|^.*RebootCommand=.*|RebootCommand=${reboot}|" \
+        -e "s|^.*MinimumVT=.*|MinimumVT=7|" \
+        -i "/mnt/etc/sddm.conf"
     arch_chroot "gpasswd -a sddm video" 2>$ERR
     check_for_error "$FUNCNAME" $?
 }
 
 setup_modules() {
 
-        echo "KERNEL-headers"  >> /tmp/.modules
+    echo "KERNEL-headers" >> /tmp/.modules
     if lsusb | grep -q "0bda:b720"; then
-         # For realtek wifi card
-         echo "KERNEL-rtl8723bu" >> /tmp/.modules
+        # For realtek wifi card
+        echo "KERNEL-rtl8723bu" >> /tmp/.modules
     fi
 
     if dmidecode -t system | grep -q -i "ThinkPad"; then

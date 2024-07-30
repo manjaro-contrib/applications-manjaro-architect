@@ -1,4 +1,4 @@
-# !/bin/bash
+#!/bin/bash
 #
 # Architect Installation Framework (2016-2017)
 #
@@ -11,29 +11,29 @@
 # or modify it as you wish.
 
 # Header
-VERSION="Manjaro Architect Installer v$version"
+VERSION="Manjaro Architect Installer v${version}"
 
 # Host system information
-ARCHI=$(uname -m)  # Display whether 32 or 64 bit system
-SYSTEM="Unknown"   # Display whether system is BIOS or UEFI. Default is "unknown"
-H_INIT=""          # Host init-sys
-NW_CMD=""          # command to launch the available network client
+ARCHI=$(uname -m)         # Display whether 32 or 64 bit system
+SYSTEM="Unknown"          # Display whether system is BIOS or UEFI. Default is "unknown"
+H_INIT=""                 # Host init-sys
+NW_CMD=""                 # command to launch the available network client
 
 # Locale and Language
-CURR_LOCALE="en_US.UTF-8"   # Default Locale
-FONT=""                     # Set new font if necessary
-KEYMAP="us"                 # Virtual console keymap. Default is "us"
-XKBMAP="us"                 # X11 keyboard layout. Default is "us"
-ZONE=""                     # For time
-SUBZONE=""                  # For time
-LOCALE="en_US.UTF-8"        # System locale. Default is "en_US.UTF-8"
-PROFILES=""                 # iso-profiles path
+CURR_LOCALE="en_US.UTF-8" # Default Locale
+FONT=""                   # Set new font if necessary
+KEYMAP="us"               # Virtual console keymap. Default is "us"
+XKBMAP="us"               # X11 keyboard layout. Default is "us"
+ZONE=""                   # For time
+SUBZONE=""                # For time
+LOCALE="en_US.UTF-8"      # System locale. Default is "en_US.UTF-8"
+PROFILES=""               # iso-profiles path
 
 # Menu highlighting (automated step progression)
-HIGHLIGHT=0                 # Highlight items for Main Menu
-HIGHLIGHT_SUB=0             # Highlight items for submenus
-SUB_MENU=""                 # Submenu to be highlighted
-PARENT=""                   # the parent menu
+HIGHLIGHT=0               # Highlight items for Main Menu
+HIGHLIGHT_SUB=0           # Highlight items for submenus
+SUB_MENU=""               # Submenu to be highlighted
+PARENT=""                 # the parent menu
 
 # Temporary files to store menu selections and errors
 ANSWER="/tmp/.answer"       # Basic menu selections
@@ -54,16 +54,16 @@ BTRFS=0
 LUKS=0
 LUKS_DEV=""
 LUKS_NAME=""
-LUKS_OPT=""         # Default or user-defined?
+LUKS_OPT=""       # Default or user-defined?
 LUKS_UUID=""
 LVM=0
-LVM_LV_NAME=""      # Name of LV to create or use
+LVM_LV_NAME=""    # Name of LV to create or use
 LVM_VG=""
 LVM_VG_MB=0
 VG_PARTS=""
-LVM_SEP_BOOT=0      # 1 = Seperate /boot, 2 = seperate /boot & LVM
-LV_SIZE_INVALID=0   # Is LVM LV size entered valid?
-VG_SIZE_TYPE=""     # Is VG in Gigabytes or Megabytes?
+LVM_SEP_BOOT=0    # 1 = Seperate /boot, 2 = seperate /boot & LVM
+LV_SIZE_INVALID=0 # Is LVM LV size entered valid?
+VG_SIZE_TYPE=""   # Is VG in Gigabytes or Megabytes?
 ZFS=0
 ZFS_ZPOOL_NAME=""
 
@@ -94,22 +94,26 @@ SHOW_ONCE=0      # Show de_wm information only once
 COPY_PACCONF=0   # Copy over installer /etc/pacman.conf to installed system?
 
 GRAPHIC_CARD=$(lspci | grep -i "vga" | sed 's/.*://' | sed 's/(.*//' | sed 's/^[ \t]*//')
-    # Set microcode based on hardware. Extra work is needed for NVIDIA
-    if  [[ $(echo $GRAPHIC_CARD | grep -i "nvidia") != "" ]]; then
-        MODULE="nouveau"
-        # If NVIDIA, first need to know the integrated GC
-        [[ $(lscpu | grep -i "intel\|lenovo") != "" ]] && MCODE='initrd=\intel-ucode.img '
-    # All non-NVIDIA cards / virtualisation
-    elif [[ $(echo $GRAPHIC_CARD | grep -i 'intel\|lenovo') != "" ]]; then MCODE='initrd=\intel-ucode.img'
-        MODULE="i915"
-    elif [[ $(echo $GRAPHIC_CARD | grep -i 'ati') != "" ]]; then MCODE='initrd=\amd-ucode.img'
-        MODULE="amdgpu radeon"
-    elif [[ $(echo $GRAPHIC_CARD | grep -i 'virtualbox') != "" ]]; then HIGHLIGHT_SUB_GC=8
-    else MCODE='initrd=\intel-ucode.img initrd=\amd-ucode.img'
-    fi
+# Set microcode based on hardware. Extra work is needed for NVIDIA
+if [[ $(echo $GRAPHIC_CARD | grep -i "nvidia") != "" ]]; then
+    MODULE="nouveau"
+    # If NVIDIA, first need to know the integrated GC
+    [[ $(lscpu | grep -i "intel\|lenovo") != "" ]] && MCODE='initrd=\intel-ucode.img '
+# All non-NVIDIA cards / virtualisation
+elif [[ $(echo $GRAPHIC_CARD | grep -i 'intel\|lenovo') != "" ]]; then
+    MCODE='initrd=\intel-ucode.img'
+    MODULE="i915"
+elif [[ $(echo $GRAPHIC_CARD | grep -i 'ati') != "" ]]; then
+    MCODE='initrd=\amd-ucode.img'
+    MODULE="amdgpu radeon"
+elif [[ $(echo $GRAPHIC_CARD | grep -i 'virtualbox') != "" ]]; then
+    HIGHLIGHT_SUB_GC=8
+else
+    MCODE='initrd=\intel-ucode.img initrd=\amd-ucode.img'
+fi
 
-import(){
-    if [[ -r $1 ]];then
+import() {
+    if [[ -r $1 ]]; then
         source $1
     else
         echo "Could not import $1"
@@ -124,16 +128,21 @@ DIALOG() {
 # read: value=$(ini system.init)
 # set:  ini system.init "openrc"
 ini() {
-    local section="$1" value="$2"
-    [[ ! -f "$INIFILE" ]] && echo "">"$INIFILE"
+    local section="$1"
+    local value="$2"
+    if [[ ! -f "$INIFILE" ]]; then
+        touch "$INIFILE";
+    fi
+    
     if [[ ! "$section" =~ \. ]]; then
         section="manjaro-architect.${section}"
     fi
+    
     ini_val "$INIFILE" "$section" "$value" 2>/dev/null
 }
 
-function finishini {
-    [[ -f "$INIFILE" ]] && mv "$INIFILE" "/var/log/m-a.ini" &>/dev/null
+function finishini() {
+    if [[ -f "$INIFILE" ]]; then mv "$INIFILE" "/var/log/m-a.ini" &>/dev/null; fi
     ((debug)) && cat "/var/log/m-a.ini"
 }
 trap finishini EXIT
@@ -144,7 +153,7 @@ submenu() {
         SUB_MENU="$PARENT"
         HIGHLIGHT_SUB=1
     elif [[ $HIGHLIGHT_SUB != "$1" ]]; then
-        HIGHLIGHT_SUB=$(( HIGHLIGHT_SUB + 1 ))
+        HIGHLIGHT_SUB=$((HIGHLIGHT_SUB + 1))
     fi
 }
 
@@ -153,12 +162,12 @@ ssubmenu() {
         SSUB_MENU="$PARENT"
         HIGHLIGHT_SSUB=1
     elif [[ $HIGHLIGHT_SSUB != "$1" ]]; then
-        HIGHLIGHT_SSUB=$(( HIGHLIGHT_SSUB + 1 ))
+        HIGHLIGHT_SSUB=$((HIGHLIGHT_SSUB + 1))
     fi
 }
 
 check_root() {
-    if [[ `whoami` != "root" ]]; then
+    if [[ $(whoami) != "root" ]]; then
         DIALOG " $_ErrTitle " --infobox "\n$_RtFailBody\n " 0 0
         sleep 3
         clear
@@ -169,17 +178,17 @@ check_root() {
 # Adapted from AIS. Checks if system is made by Apple, whether the system is BIOS or UEFI,
 # and for LVM and/or LUKS.
 id_system() {
-    printf "\n    :: $(pacman -Q manjaro-architect) ::\n\n" >> ${LOGFILE}
+    printf "\n    :: $(pacman -Q manjaro-architect) ::\n\n" >>${LOGFILE}
 
-    echo "">"$INIFILE"
+    echo "" >"$INIFILE"
     ini version "$version"
     ini date "$(date +%D\ %T)"
 
     # Apple System Detection
     if [[ "$(cat /sys/class/dmi/id/sys_vendor)" == 'Apple Inc.' ]] || [[ "$(cat /sys/class/dmi/id/sys_vendor)" == 'Apple Computer, Inc.' ]]; then
-        modprobe -r -q efivars || true  # if MAC
+        modprobe -r -q efivars || true # if MAC
     else
-        modprobe -q efivarfs             # all others
+        modprobe -q efivarfs           # all others
     fi
 
     # BIOS or UEFI Detection
@@ -218,18 +227,18 @@ check_for_error() {
     local _msg="$1"
     local _err="${2:-0}"
     local _function_menu="${3:-main_menu}"
-    ((${_err}!=0)) && _msg="[${_msg}][${_err}]"
+    ((${_err} != 0)) && _msg="[${_msg}][${_err}]"
     [[ -f "${ERR}" ]] && {
         _msg="${_msg} $(head -n1 ${ERR})"
         rm "${ERR}"
     }
-    if ((${_err}!=0)) ; then
+    if ((${_err} != 0)); then
         # and function varsdump ? _msg="$_msg \n $(declare -p | grep -v " _")"
         local _fpath="${FUNCNAME[*]:1:2}()"
         _fpath=" --${_fpath// /()<-}"
         ! ((debug)) && _fpath=""
-        echo -e "$(date +%D\ %T) ERROR ${_msg}${_fpath}" >> "${LOGFILE}"
-        if [[  "${_function_menu}" != "SKIP" ]]; then
+        echo -e "$(date +%D\ %T) ERROR ${_msg}${_fpath}" >>"${LOGFILE}"
+        if [[ "${_function_menu}" != "SKIP" ]]; then
             DIALOG " $_ErrTitle " --msgbox "\n${_msg}\n" 0 0
             # return error for return to parent menu
             return $_err
@@ -237,7 +246,7 @@ check_for_error() {
     else
         # add $FUNCNAME limit to 20 max for control if recursive
         ((debug)) && _msg="${_msg} --${FUNCNAME[*]:1:20}"
-        echo -e "$(date +%D\ %T) ${_msg}" >> "${LOGFILE}"
+        echo -e "$(date +%D\ %T) ${_msg}" >>"${LOGFILE}"
     fi
 }
 
@@ -275,84 +284,99 @@ set_language() {
 select_language() {
     fl="1" # terminus-font variation supporting most languages
     DIALOG " Select Language " --default-item '3' --menu "\n " 0 0 14 \
-      "1" $"Danish|(da_DK)" \
-      "2" $"Dutch|(nl_NL)" \
-      "3" $"English|(en_**)" \
-      "4" $"French|(fr_FR)" \
-      "5" $"German|(de_DE)" \
-      "6" $"Hungarian|(hu_HU)" \
-      "7" $"Italian|(it_IT)" \
-      "8" $"Polish|(pl_PL)" \
-      "9" $"Portuguese|(pt_PT)" \
-      "10" $"Portuguese [Brasil]|(pt_BR)" \
-      "11" $"Russian|(ru_RU)" \
-      "12" $"Spanish|(es_ES)" \
-      "13" $"Turkish|(tr_TR)" \
-      "14" $"Ukranian|(uk_UA)" 2>${ANSWER}
+        "1" $"Danish|(da_DK)" \
+        "2" $"Dutch|(nl_NL)" \
+        "3" $"English|(en_**)" \
+        "4" $"French|(fr_FR)" \
+        "5" $"German|(de_DE)" \
+        "6" $"Hungarian|(hu_HU)" \
+        "7" $"Italian|(it_IT)" \
+        "8" $"Polish|(pl_PL)" \
+        "9" $"Portuguese|(pt_PT)" \
+        "10" $"Portuguese [Brasil]|(pt_BR)" \
+        "11" $"Russian|(ru_RU)" \
+        "12" $"Spanish|(es_ES)" \
+        "13" $"Turkish|(tr_TR)" \
+        "14" $"Ukranian|(uk_UA)" 2>${ANSWER}
 
     case $(cat ${ANSWER}) in
-        "1") TRANS="danish"
-             CURR_LOCALE="da_DK.UTF-8"
-             KEYMAP="dk"
-             ;;
-        "2") TRANS="dutch"
-             CURR_LOCALE="nl_NL.UTF-8"
-             KEYMAP="nl"
-             ;;
-        "3") TRANS="english"
-             CURR_LOCALE="en_US.UTF-8"
-             KEYMAP="us"
-             ;;
-        "4") TRANS="french"
-             CURR_LOCALE="fr_FR.UTF-8"
-             KEYMAP="fr"
-             ;;
-        "5") TRANS="german"
-             CURR_LOCALE="de_DE.UTF-8"
-             KEYMAP="de"
-             ;;
-        "6") TRANS="hungarian"
-             CURR_LOCALE="hu_HU.UTF-8"
-             KEYMAP="hu"
-             fl="2"
-             ;;
-        "7") TRANS="italian"
-             CURR_LOCALE="it_IT.UTF-8"
-             KEYMAP="it"
-             ;;
-        "8") TRANS="polish"
-             CURR_LOCALE="pl_PL.UTF-8"
-             KEYMAP="pl"
-             fl="v"
-             ;;
-        "9") TRANS="portuguese"
-             CURR_LOCALE="pt_PT.UTF-8"
-             KEYMAP="pt-latin1"
-             ;;
-        "10") TRANS="portuguese_brasil"
-             CURR_LOCALE="pt_BR.UTF-8"
-             KEYMAP="pt-latin1"
-             ;;
-        "11") TRANS="russian"
-             CURR_LOCALE="ru_RU.UTF-8"
-             KEYMAP="ru"
-             fl="u"
-             ;;
-        "12") TRANS="spanish"
-             CURR_LOCALE="es_ES.UTF-8"
-             KEYMAP="es"
-             ;;
-        "13") TRANS="turkish"
-             CURR_LOCALE="tr_TR.UTF-8"
-             KEYMAP="trq"
-             ;;
-        "14") TRANS="ukrainian"
-             CURR_LOCALE="uk_UA.UTF-8"
-             KEYMAP="ua"
-             fl="u"
-             ;;
-        *) clear && exit 0
-             ;;
+    "1")
+        TRANS="danish"
+        CURR_LOCALE="da_DK.UTF-8"
+        KEYMAP="dk"
+        ;;
+    "2")
+        TRANS="dutch"
+        CURR_LOCALE="nl_NL.UTF-8"
+        KEYMAP="nl"
+        ;;
+    "3")
+        TRANS="english"
+        CURR_LOCALE="en_US.UTF-8"
+        KEYMAP="us"
+        ;;
+    "4")
+        TRANS="french"
+        CURR_LOCALE="fr_FR.UTF-8"
+        KEYMAP="fr"
+        ;;
+    "5")
+        TRANS="german"
+        CURR_LOCALE="de_DE.UTF-8"
+        KEYMAP="de"
+        ;;
+    "6")
+        TRANS="hungarian"
+        CURR_LOCALE="hu_HU.UTF-8"
+        KEYMAP="hu"
+        fl="2"
+        ;;
+    "7")
+        TRANS="italian"
+        CURR_LOCALE="it_IT.UTF-8"
+        KEYMAP="it"
+        ;;
+    "8")
+        TRANS="polish"
+        CURR_LOCALE="pl_PL.UTF-8"
+        KEYMAP="pl"
+        fl="v"
+        ;;
+    "9")
+        TRANS="portuguese"
+        CURR_LOCALE="pt_PT.UTF-8"
+        KEYMAP="pt-latin1"
+        ;;
+    "10")
+        TRANS="portuguese_brasil"
+        CURR_LOCALE="pt_BR.UTF-8"
+        KEYMAP="pt-latin1"
+        ;;
+    "11")
+        TRANS="russian"
+        CURR_LOCALE="ru_RU.UTF-8"
+        KEYMAP="ru"
+        fl="u"
+        ;;
+    "12")
+        TRANS="spanish"
+        CURR_LOCALE="es_ES.UTF-8"
+        KEYMAP="es"
+        ;;
+    "13")
+        TRANS="turkish"
+        CURR_LOCALE="tr_TR.UTF-8"
+        KEYMAP="trq"
+        ;;
+    "14")
+        TRANS="ukrainian"
+        CURR_LOCALE="uk_UA.UTF-8"
+        KEYMAP="ua"
+        fl="u"
+        ;;
+    *)
+        clear && exit 0
+        ;;
     esac
 
     # source translation file
@@ -401,14 +425,14 @@ mk_connection() {
 # Check user is root, and that there is an active internet connection
 # Seperated the checks into seperate "if" statements for readability.
 check_connection() {
-#    DIALOG " $_ChkTitle " --infobox "\n$_ChkBody\n " 0 0
-#    sleep 2
+    #    DIALOG " $_ChkTitle " --infobox "\n$_ChkBody\n " 0 0
+    #    sleep 2
 
     if [[ $(ping -c 1 google.com) ]]; then
         DIALOG " $_ReqMetTitle " --infobox "\n$_ReqMetBody\n\n$_UpdDb\n " 0 0
         sleep 2
         clear
-        echo "" > $ERR
+        echo "" >$ERR
         pacman -Sy 2>$ERR
         check_for_error "refresh database" $? SKIP
         greeting
@@ -432,31 +456,36 @@ configure_mirrorlist() {
     while ((loopmenu)); do
         ssubmenu 4
         DIALOG " $_MirrorlistTitle " --default-item ${HIGHLIGHT_SSUB} --menu "\n$_MirrorlistBody\n " 25 60 4 \
-          "1" "$_MirrorPacman" \
-          "2" "$_MirrorConfig" \
-          "3" "$_MirrorRankTitleContinent" \
-          "4" "$_MirrorRankTitle" \
-          "5" "$_Back" 2>${ANSWER}
+            "1" "$_MirrorPacman" \
+            "2" "$_MirrorConfig" \
+            "3" "$_MirrorRankTitleContinent" \
+            "4" "$_MirrorRankTitle" \
+            "5" "$_Back" 2>${ANSWER}
         HIGHLIGHT_SSUB=$(cat ${ANSWER})
 
         case $(cat ${ANSWER}) in
-            "1") nano /etc/pacman.conf
-                DIALOG " $_MirrorPacman " --yesno "\n$_MIrrorPacQ\n " 0 0 && COPY_PACCONF=1 || COPY_PACCONF=0
-                check_for_error "edit pacman.conf $COPY_PACCONF"
-                DIALOG "" --infobox "\n$_UpdDb\n " 0 0
-                pacman -Syy
-                ;;
-            "2") nano /etc/pacman-mirrors.conf
-                check_for_error "edit pacman-mirrors.conf"
-                ;;
-            "3") rank_mirrors_continent
-                ;;
-            "4") rank_mirrors
-                ;;
+        "1")
+            nano /etc/pacman.conf
+            DIALOG " $_MirrorPacman " --yesno "\n$_MIrrorPacQ\n " 0 0 && COPY_PACCONF=1 || COPY_PACCONF=0
+            check_for_error "edit pacman.conf $COPY_PACCONF"
+            DIALOG "" --infobox "\n$_UpdDb\n " 0 0
+            pacman -Syy
+            ;;
+        "2")
+            nano /etc/pacman-mirrors.conf
+            check_for_error "edit pacman-mirrors.conf"
+            ;;
+        "3")
+            rank_mirrors_continent
+            ;;
+        "4")
+            rank_mirrors
+            ;;
 
-            *)  loopmeu=0
-                return 0
-                ;;
+        *)
+            loopmeu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -466,9 +495,9 @@ rank_mirrors() {
     local branch=""
     local oldbranch="$(grep -oE -m 1 "stable|testing|unstable" /etc/pacman.d/mirrorlist)"
     branch=$(DIALOG " $_MirrorBranch " --radiolist "\n$_UseSpaceBar\n " 0 0 3 \
-            "stable" "-" on \
-            "testing" "-" off \
-            "unstable" "-" off  3>&1 1>&2 2>&3)
+        "stable" "-" on \
+        "testing" "-" off \
+        "unstable" "-" off 3>&1 1>&2 2>&3)
     [[ -z "${branch}" ]] && return 0
     clear
     DIALOG " $_MirrorBranch " --msgbox "\n$_RankMirrors\n " 0 0
@@ -484,9 +513,9 @@ rank_mirrors_continent() {
     local branch=""
     local oldbranch="$(grep -oE -m 1 "stable|testing|unstable" /etc/pacman.d/mirrorlist)"
     branch=$(DIALOG " $_MirrorBranch " --radiolist "\n$_UseSpaceBar\n " 0 0 3 \
-            "stable" "-" on \
-            "testing" "-" off \
-            "unstable" "-" off  3>&1 1>&2 2>&3)
+        "stable" "-" on \
+        "testing" "-" off \
+        "unstable" "-" off 3>&1 1>&2 2>&3)
     [[ -z "${branch}" ]] && return 0
     clear
     DIALOG " $_MirrorBranch " --msgbox "\n$_RankMirrors\n " 0 0
@@ -499,7 +528,7 @@ rank_mirrors_continent() {
 
 # Simple code to show devices / partitions.
 show_devices() {
-    lsblk -o NAME,MODEL,TYPE,FSTYPE,SIZE,MOUNTPOINT | grep "disk\|part\|lvm\|crypt\|NAME\|MODEL\|TYPE\|FSTYPE\|SIZE\|MOUNTPOINT" > /tmp/.devlist
+    lsblk -o NAME,MODEL,TYPE,FSTYPE,SIZE,MOUNTPOINT | grep "disk\|part\|lvm\|crypt\|NAME\|MODEL\|TYPE\|FSTYPE\|SIZE\|MOUNTPOINT" >/tmp/.devlist
     DIALOG " $_DevShowOpt " --textbox /tmp/.devlist 0 0
 }
 
@@ -553,9 +582,9 @@ inst_needed() {
 
 # return list of profiles not containing >openrc flag in Packages-Desktop
 evaluate_profiles() {
-    echo "" > /tmp/.systemd_only
+    echo "" >/tmp/.systemd_only
     for p in $(find $PROFILES/{manjaro,community} -mindepth 1 -maxdepth 1 -type d ! -name 'netinstall' ! -name 'architect'); do
-        [[ ! $(grep ">openrc" $p/Packages-Desktop) ]] && echo $p | cut -f7 -d'/' >> /tmp/.systemd_only
+        [[ ! $(grep ">openrc" $p/Packages-Desktop) ]] && echo $p | cut -f7 -d'/' >>/tmp/.systemd_only
     done
     echo $(cat /tmp/.systemd_only)
 }
@@ -564,13 +593,15 @@ evaluate_profiles() {
 evaluate_openrc() {
     if [[ ! $(grep ">openrc" $PROFILES/*/$(cat /tmp/.desktop)/Packages-Desktop) ]]; then
         DIALOG " $_ErrInit " --menu "\n[Manjaro-$(cat /tmp/.desktop)] $_WarnInit\n " 0 0 2 \
-          "1" "$_DiffPro" \
-          "2" "$_InstSystd" 2>${ANSWER}
+            "1" "$_DiffPro" \
+            "2" "$_InstSystd" 2>${ANSWER}
         check_for_error "selected systemd-only profile [$(cat /tmp/.desktop)] with openrc base. -> $(cat ${ANSWER})"
         case $(cat ${ANSWER}) in
-            "1") install_desktop_menu
+        "1")
+            install_desktop_menu
             ;;
-            "2") install_base
+        "2")
+            install_base
             ;;
         esac
     fi
@@ -584,33 +615,33 @@ grub_mkconfig() {
 final_check() {
     CHECKLIST=/tmp/.final_check
     # Empty the list
-    echo "" > ${CHECKLIST}
+    echo "" >${CHECKLIST}
 
     # Check if base is installed
     if [[ ! -e /mnt/.base_installed ]]; then
-        echo "- $_BaseCheck" >> ${CHECKLIST}
+        echo "- $_BaseCheck" >>${CHECKLIST}
     else
         # Check if bootloader is installed
         if [[ $SYSTEM == "BIOS" ]]; then
-            arch_chroot "pacman -Qq grub" &> /dev/null || echo "- $_BootlCheck" >> ${CHECKLIST}
+            arch_chroot "pacman -Qq grub" &>/dev/null || echo "- $_BootlCheck" >>${CHECKLIST}
         elif ! [[ -e ${MOUNTPOINT}${UEFI_MOUNT}/EFI/Manjaro/grubx64.efi ]] && ! [[ -e ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/refind_x64.efi ]] && ! [[ -e ${MOUNTPOINT}${UEFI_MOUNT}/EFI/systemd/systemd-bootx64.efi ]]; then
-            echo "- $_BootlCheck" >> ${CHECKLIST}
+            echo "- $_BootlCheck" >>${CHECKLIST}
         fi
 
         # Check if fstab is generated
-        $(grep -qv '^#' /mnt/etc/fstab 2>/dev/null) || echo "- $_FstabCheck" >> ${CHECKLIST}
+        $(grep -qv '^#' /mnt/etc/fstab 2>/dev/null) || echo "- $_FstabCheck" >>${CHECKLIST}
 
         # Check if video-driver has been installed
-        [[ ! -e /mnt/.video_installed ]] && echo "- $_GCCheck" >> ${CHECKLIST}
+        [[ ! -e /mnt/.video_installed ]] && echo "- $_GCCheck" >>${CHECKLIST}
 
         # Check if locales have been generated
-        [[ $(manjaro-chroot /mnt 'locale -a' | wc -l) -ge '3' ]] || echo "- $_LocaleCheck" >> ${CHECKLIST}
+        [[ $(manjaro-chroot /mnt 'locale -a' | wc -l) -ge '3' ]] || echo "- $_LocaleCheck" >>${CHECKLIST}
 
         # Check if root password has been set
-        manjaro-chroot /mnt 'passwd --status root' | cut -d' ' -f2 | grep -q 'NP' && echo "- $_RootCheck" >> ${CHECKLIST}
+        manjaro-chroot /mnt 'passwd --status root' | cut -d' ' -f2 | grep -q 'NP' && echo "- $_RootCheck" >>${CHECKLIST}
 
         # check if user account has been generated
-        [[ $(ls /mnt/home 2>/dev/null) == "" ]] && echo "- $_UserCheck" >> ${CHECKLIST}
+        [[ $(ls /mnt/home 2>/dev/null) == "" ]] && echo "- $_UserCheck" >>${CHECKLIST}
     fi
 }
 
@@ -622,7 +653,7 @@ exit_done() {
             check_for_error "exit installer."
             dialog --backtitle "$VERSION - $SYSTEM ($ARCHI)" --yesno "\n$_LogInfo ${TARGLOG}\n " 0 0
             if [[ $? -eq 0 ]]; then
-                [[ -e ${TARGLOG} ]] && cat ${LOGFILE} >> ${TARGLOG} || cp ${LOGFILE} ${TARGLOG}
+                [[ -e ${TARGLOG} ]] && cat ${LOGFILE} >>${TARGLOG} || cp ${LOGFILE} ${TARGLOG}
             fi
             umount_partitions
             clear
@@ -642,14 +673,13 @@ exit_done() {
     fi
 }
 
-set_cache()
-{
-  DIALOG " $_HostCache " --yesno "\n$_HostCacheBody\n " 15 40
-  if [[ $? -eq 0 ]]; then
-    hostcache=true
-    cachepath="/var/cache/pacman/pkg/"
-  else
-    hostcache=false
-    cachepath="/mnt/var/cache/pacman/pkg/"
-  fi
+set_cache() {
+    DIALOG " $_HostCache " --yesno "\n$_HostCacheBody\n " 15 40
+    if [[ $? -eq 0 ]]; then
+        hostcache=true
+        cachepath="/var/cache/pacman/pkg/"
+    else
+        hostcache=false
+        cachepath="/mnt/var/cache/pacman/pkg/"
+    fi
 }

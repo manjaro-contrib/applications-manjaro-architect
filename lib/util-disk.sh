@@ -1,4 +1,4 @@
-# !/bin/bash
+#!/bin/bash
 #
 # Architect Installation Framework (2016-2017)
 #
@@ -19,8 +19,8 @@ umount_partitions() {
     for i in ${MOUNTED[@]}; do
         umount $i >/dev/null 2>$ERR
         check_for_error "unmount $i" $?
- #       local err=$(umount $i >/dev/null 2>$ERR)
- #       (( err !=0 )) && check_for_error "$FUNCNAME $i" $err
+        #       local err=$(umount $i >/dev/null 2>$ERR)
+        #       (( err !=0 )) && check_for_error "$FUNCNAME $i" $err
     done
 }
 
@@ -28,7 +28,7 @@ umount_partitions() {
 # more than one device may be formatted. Root is set in the mount_partitions function.
 select_device() {
     DEVICE=""
-    devices_list=$(lsblk -lno NAME,SIZE,TYPE | grep 'disk' | awk '{print "/dev/" $1 " " $2}' | sort -u);
+    devices_list=$(lsblk -lno NAME,SIZE,TYPE | grep 'disk' | awk '{print "/dev/" $1 " " $2}' | sort -u)
 
     for i in ${devices_list[@]}; do
         DEVICE="${DEVICE} ${i}"
@@ -41,13 +41,13 @@ select_device() {
 create_partitions() {
     # Partitioning Menu
     DIALOG " $_PrepPartDisk " --menu "\n$_PartToolBody\n " 0 0 7 \
-      "$_PartOptWipe" "BIOS & UEFI" \
-      "$_PartOptAuto" "BIOS & UEFI" \
-      "cfdisk" "BIOS" \
-      "cgdisk" "UEFI" \
-      "fdisk"  "BIOS & UEFI" \
-      "gdisk"  "UEFI" \
-      "parted" "BIOS & UEFI" 2>${ANSWER} || return 0
+        "$_PartOptWipe" "BIOS & UEFI" \
+        "$_PartOptAuto" "BIOS & UEFI" \
+        "cfdisk" "BIOS" \
+        "cgdisk" "UEFI" \
+        "fdisk"  "BIOS & UEFI" \
+        "gdisk"  "UEFI" \
+        "parted" "BIOS & UEFI" 2>${ANSWER} || return 0
 
     clear
     # If something selected
@@ -96,11 +96,11 @@ auto_partition() {
         check_for_error "${DEVICE} is $part_table"
 
         # Create partition table if one does not already exist
-        if [[ $SYSTEM == "BIOS" ]] && [[ $part_table != "msdos" ]] ; then
+        if [[ $SYSTEM == "BIOS" ]] && [[ $part_table != "msdos" ]]; then
             parted -s ${DEVICE} mklabel msdos 2>$ERR
             check_for_error "${DEVICE} mklabel msdos" $?
         fi
-        if [[ $SYSTEM == "UEFI" ]] && [[ $part_table != "gpt" ]] ; then
+        if [[ $SYSTEM == "UEFI" ]] && [[ $part_table != "gpt" ]]; then
             parted -s ${DEVICE} mklabel gpt 2>$ERR
             check_for_error "${DEVICE} mklabel gpt" $?
         fi
@@ -132,7 +132,7 @@ find_partitions() {
     NUMBER_PARTITIONS=0
     # get the list of partitions and also include the zvols since it is common to mount filesystems directly on them.  It should be safe to include them here since they present as block devices.
     partition_list=$(lsblk -lno NAME,SIZE,TYPE | grep $INCLUDE_PART | sed 's/part$/\/dev\//g' | sed 's/lvm$\|crypt$/\/dev\/mapper\//g' | \
-    awk '{print $3$1 " " $2}' | awk '!/mapper/{a[++i]=$0;next}1;END{while(x<length(a))print a[++x]}' ; zfs list -Ht volume -o name,volsize 2>/dev/null | awk '{printf "/dev/zvol/%s %s\n", $1, $2}')
+    awk '{print $3$1 " " $2}' | awk '!/mapper/{a[++i]=$0;next}1;END{while(x<length(a))print a[++x]}'; zfs list -Ht volume -o name,volsize 2>/dev/null | awk '{printf "/dev/zvol/%s %s\n", $1, $2}')
 
     # create a raid partition list
     old_ifs="$IFS"
@@ -141,24 +141,23 @@ find_partitions() {
     IFS="$old_ifs"
 
     # add raid partitions to partition_list
-    for i in "${raid_partitions[@]}"
-    do
+    for i in "${raid_partitions[@]}"; do
         partition_list="${partition_list} /dev/md/${i}"
     done
 
     for i in ${partition_list}; do
         PARTITIONS="${PARTITIONS} ${i}"
-        NUMBER_PARTITIONS=$(( NUMBER_PARTITIONS + 1 ))
+        NUMBER_PARTITIONS=$((NUMBER_PARTITIONS + 1))
     done
 
     # Double-partitions will be counted due to counting sizes, so fix
-    NUMBER_PARTITIONS=$(( NUMBER_PARTITIONS / 2 ))
+    NUMBER_PARTITIONS=$((NUMBER_PARTITIONS / 2))
 
     check_for_error "--------- [lsblk] ------------"
     local parts=($PARTITIONS)
     for i in ${!parts[@]}; do
-        (( $i % 2 == 0 )) || continue
-        local j=$((i+1))
+        (($i % 2 == 0)) || continue
+        local j=$((i + 1))
         check_for_error "${parts[i]} ${parts[j]}"
     done
 
@@ -167,26 +166,26 @@ find_partitions() {
 
     # Deal with partitioning schemes appropriate to mounting, lvm, and/or luks.
     case $INCLUDE_PART in
-        'part\|lvm\|crypt')
-            # Deal with incorrect partitioning for main mounting function
-            if ([[ $SYSTEM == "UEFI" ]] && [[ $NUMBER_PARTITIONS -lt 2 ]]) || ([[ $SYSTEM == "BIOS" ]] && [[ $NUMBER_PARTITIONS -eq 0 ]]); then
-                DIALOG " $_ErrTitle " --msgbox "\n$_PartErrBody\n " 0 0
-                create_partitions
-            fi
-            ;;
-        'part\|crypt')
-            # Ensure there is at least one partition for LVM
-            if [[ $NUMBER_PARTITIONS -eq 0 ]]; then
-                DIALOG " $_ErrTitle " --msgbox "\n$_LvmPartErrBody\n " 0 0
-                create_partitions
-            fi
-            ;;
-        'part\|lvm') # Ensure there are at least two partitions for LUKS
-            if [[ $NUMBER_PARTITIONS -lt 2 ]]; then
-                DIALOG " $_ErrTitle " --msgbox "\n$_LuksPartErrBody\n " 0 0
-                create_partitions
-            fi
-            ;;
+    'part\|lvm\|crypt')
+        # Deal with incorrect partitioning for main mounting function
+        if ([[ $SYSTEM == "UEFI" ]] && [[ $NUMBER_PARTITIONS -lt 2 ]]) || ([[ $SYSTEM == "BIOS" ]] && [[ $NUMBER_PARTITIONS -eq 0 ]]); then
+            DIALOG " $_ErrTitle " --msgbox "\n$_PartErrBody\n " 0 0
+            create_partitions
+        fi
+        ;;
+    'part\|crypt')
+        # Ensure there is at least one partition for LVM
+        if [[ $NUMBER_PARTITIONS -eq 0 ]]; then
+            DIALOG " $_ErrTitle " --msgbox "\n$_LvmPartErrBody\n " 0 0
+            create_partitions
+        fi
+        ;;
+    'part\|lvm') # Ensure there are at least two partitions for LUKS
+        if [[ $NUMBER_PARTITIONS -lt 2 ]]; then
+            DIALOG " $_ErrTitle " --msgbox "\n$_LuksPartErrBody\n " 0 0
+            create_partitions
+        fi
+        ;;
     esac
 }
 
@@ -211,15 +210,15 @@ delete_partition_in_list() {
     [ -z "$1" ] && return 127
     local parts=($PARTITIONS)
     for i in ${!parts[@]}; do
-        (( $i % 2 == 0 )) || continue
+        (($i % 2 == 0)) || continue
         if [[ "${parts[i]}" = "$1" ]]; then
-            local j=$((i+1))
+            local j=$((i + 1))
             unset parts[$j]
             unset parts[$i]
             check_for_error "in partitions delete item $1 no: $i / $j"
             PARTITIONS="${parts[*]}"
             check_for_error "partitions: $PARTITIONS"
-            NUMBER_PARTITIONS=$(( "${#parts[*]}" / 2 ))
+            NUMBER_PARTITIONS=$(("${#parts[*]}" / 2))
             return 0
         fi
     done
@@ -232,7 +231,7 @@ confirm_mount() {
         DIALOG " $_MntStatusTitle " --infobox "\n$_MntStatusSucc\n " 0 0
         sleep 2
         PARTITIONS=$(echo $PARTITIONS | sed "s~${PARTITION} [0-9]*[G-M]~~" | sed "s~${PARTITION} [0-9]*\.[0-9]*[G-M]~~" | sed s~${PARTITION}$' -'~~)
-        NUMBER_PARTITIONS=$(( NUMBER_PARTITIONS - 1 ))
+        NUMBER_PARTITIONS=$((NUMBER_PARTITIONS - 1))
     else
         DIALOG " $_MntStatusTitle " --infobox "\n$_MntStatusFail\n " 0 0
         sleep 2
@@ -252,70 +251,83 @@ select_filesystem() {
     [[ $(zfs_list_datasets legacy | grep "^${PARTITION}$") ]] && return
 
     DIALOG " $_FSTitle " --menu "\n$_FSBody\n " 0 0 10 \
-      "$_FSSkip" "-" \
-      "btrfs" "mkfs.btrfs -f" \
-      "ext2" "mkfs.ext2 -q" \
-      "ext3" "mkfs.ext3 -q" \
-      "ext4" "mkfs.ext4 -q" \
-      "f2fs" "mkfs.f2fs -q" \
-      "jfs" "mkfs.jfs -q" \
-      "nilfs2" "mkfs.nilfs2 -fq" \
-      "ntfs" "mkfs.ntfs -q" \
-      "reiserfs" "mkfs.reiserfs -q" \
-      "vfat" "mkfs.vfat -F32" \
-      "xfs" "mkfs.xfs -f" 2>${ANSWER} || return 1
+        "$_FSSkip" "-" \
+        "btrfs" "mkfs.btrfs -f" \
+        "ext2" "mkfs.ext2 -q" \
+        "ext3" "mkfs.ext3 -q" \
+        "ext4" "mkfs.ext4 -q" \
+        "f2fs" "mkfs.f2fs -q" \
+        "jfs" "mkfs.jfs -q" \
+        "nilfs2" "mkfs.nilfs2 -fq" \
+        "ntfs" "mkfs.ntfs -q" \
+        "reiserfs" "mkfs.reiserfs -q" \
+        "vfat" "mkfs.vfat -F32" \
+        "xfs" "mkfs.xfs -f" 2>${ANSWER} || return 1
 
     case $(cat ${ANSWER}) in
-        "$_FSSkip") FILESYSTEM="$_FSSkip"
-            ;;
-        "btrfs") FILESYSTEM="mkfs.btrfs -f"
-            CHK_NUM=16
-            fs_opts="autodefrag compress=zlib compress=lzo compress=zstd compress=no compress-force=zlib compress-force=lzo compress-force=zstd discard \
+    "$_FSSkip")
+        FILESYSTEM="$_FSSkip"
+        ;;
+    "btrfs")
+        FILESYSTEM="mkfs.btrfs -f"
+        CHK_NUM=16
+        fs_opts="autodefrag compress=zlib compress=lzo compress=zstd compress=no compress-force=zlib compress-force=lzo compress-force=zstd discard \
             noacl noatime nodatasum nospace_cache recovery skip_balance space_cache nossd ssd ssd_spread commit=120"
-            modprobe btrfs
-            ;;
-        "ext2") FILESYSTEM="mkfs.ext2 -q"
-            ;;
-        "ext3") FILESYSTEM="mkfs.ext3 -q"
-            ;;
-        "ext4") FILESYSTEM="mkfs.ext4 -q"
-            CHK_NUM=8
-            fs_opts="data=journal data=writeback dealloc discard noacl noatime nobarrier nodelalloc"
-            ;;
-        "f2fs") FILESYSTEM="mkfs.f2fs -q"
-            fs_opts="data_flush disable_roll_forward disable_ext_identify discard fastboot flush_merge \
+        modprobe btrfs
+        ;;
+    "ext2")
+        FILESYSTEM="mkfs.ext2 -q"
+        ;;
+    "ext3")
+        FILESYSTEM="mkfs.ext3 -q"
+        ;;
+    "ext4")
+        FILESYSTEM="mkfs.ext4 -q"
+        CHK_NUM=8
+        fs_opts="data=journal data=writeback dealloc discard noacl noatime nobarrier nodelalloc"
+        ;;
+    "f2fs")
+        FILESYSTEM="mkfs.f2fs -q"
+        fs_opts="data_flush disable_roll_forward disable_ext_identify discard fastboot flush_merge \
             inline_xattr inline_data inline_dentry no_heap noacl nobarrier noextent_cache noinline_data norecovery"
-            CHK_NUM=16
-            modprobe f2fs
-            ;;
-        "jfs") FILESYSTEM="mkfs.jfs -q"
-            CHK_NUM=4
-            fs_opts="discard errors=continue errors=panic nointegrity"
-            ;;
-        "nilfs2") FILESYSTEM="mkfs.nilfs2 -fq"
-            CHK_NUM=7
-            fs_opts="discard nobarrier errors=continue errors=panic order=relaxed order=strict norecovery"
-            ;;
-        "ntfs") FILESYSTEM="mkfs.ntfs -q"
-            ;;
-        "reiserfs") FILESYSTEM="mkfs.reiserfs -q"
-            CHK_NUM=5
-            fs_opts="acl nolog notail replayonly user_xattr"
-            ;;
-        "vfat") FILESYSTEM="mkfs.vfat -F32"
-            ;;
-        "xfs") FILESYSTEM="mkfs.xfs -f"
-            CHK_NUM=9
-            fs_opts="discard filestreams ikeep largeio noalign nobarrier norecovery noquota wsync"
-            ;;
-        *)  return 1
-            ;;
+        CHK_NUM=16
+        modprobe f2fs
+        ;;
+    "jfs")
+        FILESYSTEM="mkfs.jfs -q"
+        CHK_NUM=4
+        fs_opts="discard errors=continue errors=panic nointegrity"
+        ;;
+    "nilfs2")
+        FILESYSTEM="mkfs.nilfs2 -fq"
+        CHK_NUM=7
+        fs_opts="discard nobarrier errors=continue errors=panic order=relaxed order=strict norecovery"
+        ;;
+    "ntfs")
+        FILESYSTEM="mkfs.ntfs -q"
+        ;;
+    "reiserfs")
+        FILESYSTEM="mkfs.reiserfs -q"
+        CHK_NUM=5
+        fs_opts="acl nolog notail replayonly user_xattr"
+        ;;
+    "vfat")
+        FILESYSTEM="mkfs.vfat -F32"
+        ;;
+    "xfs")
+        FILESYSTEM="mkfs.xfs -f"
+        CHK_NUM=9
+        fs_opts="discard filestreams ikeep largeio noalign nobarrier norecovery noquota wsync"
+        ;;
+    *)
+        return 1
+        ;;
     esac
 
     # Warn about formatting!
     if [[ $FILESYSTEM != $_FSSkip ]]; then
         DIALOG " $_FSTitle " --yesno "\n$_FSMount $FILESYSTEM\n\n! $_FSWarn1 $PARTITION $_FSWarn2 !\n " 0 0
-        if (( $? != 1 )); then
+        if (($? != 1)); then
             ${FILESYSTEM} ${PARTITION} >/dev/null 2>$ERR
             check_for_error "mount ${PARTITION} as ${FILESYSTEM}." $? || return 1
             ini "mount.${PARTITION}" $(echo "${FILESYSTEM:5}|cut -d' ' -f1")
@@ -347,12 +359,12 @@ mount_opts() {
         sed -i 's/ ssd - off/ ssd - on/' /tmp/.fs_options
 
     fi
-        sed -i 's/noatime - off/noatime - on/' /tmp/.fs_options
+    sed -i 's/noatime - off/noatime - on/' /tmp/.fs_options
 
     FS_OPTS=$(cat /tmp/.fs_options)
 
     DIALOG " $(echo $FILESYSTEM | sed "s/.*\.//g;s/-.*//g") " --checklist "\n$_btrfsMntBody\n " 0 0 \
-      $CHK_NUM $FS_OPTS 2>${MOUNT_OPTS}
+        $CHK_NUM $FS_OPTS 2>${MOUNT_OPTS}
 
     # Now clean up the file
     sed -i 's/ /,/g' ${MOUNT_OPTS}
@@ -488,7 +500,7 @@ make_swap() {
 
         else # Swap Partition
             # Warn user if creating a new swap
-            if [[ $(lsblk -o FSTYPE  ${PARTITION} | grep -i "swap") != "swap" ]]; then
+            if [[ $(lsblk -o FSTYPE ${PARTITION} | grep -i "swap") != "swap" ]]; then
                 DIALOG " $_PrepMntPart " --yesno "\nmkswap ${PARTITION}\n " 0 0
                 if [[ $? -eq 0 ]]; then
                     mkswap ${PARTITION} >/dev/null 2>$ERR
@@ -498,11 +510,11 @@ make_swap() {
                 fi
             fi
             # Whether existing to newly created, activate swap
-            swapon  ${PARTITION} >/dev/null 2>$ERR
+            swapon ${PARTITION} >/dev/null 2> $ERR
             check_for_error "Swap partition: swapon" "$?"
             # Since a partition was used, remove that partition from the list
             PARTITIONS=$(echo $PARTITIONS | sed "s~${PARTITION} [0-9]*[G-M]~~" | sed "s~${PARTITION} [0-9]*\.[0-9]*[G-M]~~" | sed s~${PARTITION}$' -'~~)
-            NUMBER_PARTITIONS=$(( NUMBER_PARTITIONS - 1 ))
+            NUMBER_PARTITIONS=$((NUMBER_PARTITIONS - 1))
         fi
     fi
     ini mount.swap "${PARTITION}"
@@ -513,27 +525,33 @@ raid_level_menu() {
     while ((loopmenu)); do
         RAID_OPT=""
         DIALOG "RAID" --menu "\n$_RAIDLevelTitle\n" 20 75 6 \
-	    "0" "$_RAIDLevel0" \
-        "1" "$_RAIDLevel1" \
-        "5" "$_RAIDLevel5" \
-        "6" "$_RAIDLevel6" \
-        "10" "$_RAIDLevel10" \
-        "$_Back" "-" 2>${ANSWER}
+            "0" "$_RAIDLevel0" \
+            "1" "$_RAIDLevel1" \
+            "5" "$_RAIDLevel5" \
+            "6" "$_RAIDLevel6" \
+            "10" "$_RAIDLevel10" \
+            "$_Back" "-" 2>${ANSWER}
 
         case $(cat ${ANSWER}) in
-            "0") raid_array_menu 0
-                ;;
-            "1") raid_array_menu 1
-                ;;
-            "5") raid_array_menu 5
-                ;;
-            "6") raid_array_menu 6
-                ;;
-	        "10") raid_array_menu 10
-		        ;;
-            *) loopmenu=0
-               return 0
-                ;;
+        "0")
+            raid_array_menu 0
+            ;;
+        "1")
+            raid_array_menu 1
+            ;;
+        "5")
+            raid_array_menu 5
+            ;;
+        "6")
+            raid_array_menu 6
+            ;;
+        "10")
+            raid_array_menu 10
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -600,24 +618,29 @@ luks_menu() {
     while ((loopmenu)); do
         LUKS_OPT=""
         DIALOG " $_PrepLUKS " --menu "\n$_LuksMenuBody\n$_LuksMenuBody2\n$_LuksMenuBody3\n " 0 0 0 \
-          "$_LuksOpen" "cryptsetup open --type luks" \
-          "$_LuksEncrypt" "cryptsetup -q luksFormat" \
-          "$_LuksEncryptAdv" "cryptsetup -q -s -c luksFormat" \
-          "Express LUKS" "cryptsetup -q -s --pbkdf-force-iterations 200000 -c luksFormat" \
-          "$_Back" "-" 2>${ANSWER}
+            "$_LuksOpen" "cryptsetup open --type luks" \
+            "$_LuksEncrypt" "cryptsetup -q luksFormat" \
+            "$_LuksEncryptAdv" "cryptsetup -q -s -c luksFormat" \
+            "Express LUKS" "cryptsetup -q -s --pbkdf-force-iterations 200000 -c luksFormat" \
+            "$_Back" "-" 2>${ANSWER}
 
         case $(cat ${ANSWER}) in
-            "$_LuksOpen") luks_open
-                ;;
-            "$_LuksEncrypt") luks_setup && luks_default && luks_show
-                ;;
-            "$_LuksEncryptAdv") luks_setup && luks_key_define && luks_show
-                ;;
-            "Express LUKS") luks_setup && luks_express && luks_show
-                ;;
-            *) loopmenu=0
-               return 0
-                ;;
+        "$_LuksOpen")
+            luks_open
+            ;;
+        "$_LuksEncrypt")
+            luks_setup && luks_default && luks_show
+            ;;
+        "$_LuksEncryptAdv")
+            luks_setup && luks_key_define && luks_show
+            ;;
+        "Express LUKS")
+            luks_setup && luks_express && luks_show
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -647,7 +670,7 @@ luks_open() {
     # Enter name of the Luks partition and get password to open it
     DIALOG " $_LuksOpen " --inputbox "\n$_LuksOpenBody\n " 0 0 "cryptroot" 2>${ANSWER} || return 0
     LUKS_ROOT_NAME=$(cat ${ANSWER})
-    DIALOG " $_PrepLUKS " --clear --insecure --passwordbox "\n$_LuksPassBody\n " 0 0 2> ${ANSWER} || return 0
+    DIALOG " $_PrepLUKS " --clear --insecure --passwordbox "\n$_LuksPassBody\n " 0 0 2>${ANSWER} || return 0
     PASSWD=$(cat ${ANSWER})
 
     # Try to open the luks partition with the credentials given. If successful show this, otherwise
@@ -744,21 +767,25 @@ lvm_menu() {
         lvm_detect
 
         DIALOG " $_PrepLVM $_PrepLVM2 " --menu "\n$_LvmMenu\n " 22 60 4 \
-          "$_LvmCreateVG" "vgcreate -f, lvcreate -L -n" \
-          "$_LvmDelVG" "vgremove -f" \
-          "$_LvMDelAll" "lvremove, vgremove, pvremove -f" \
-          "$_Back" "-" 2>${ANSWER}
+            "$_LvmCreateVG" "vgcreate -f, lvcreate -L -n" \
+            "$_LvmDelVG" "vgremove -f" \
+            "$_LvMDelAll" "lvremove, vgremove, pvremove -f" \
+            "$_Back" "-" 2>${ANSWER}
 
         case $(cat ${ANSWER}) in
-            "$_LvmCreateVG") lvm_create
-               ;;
-            "$_LvmDelVG") lvm_del_vg
-               ;;
-            "$_LvMDelAll") lvm_del_all
-               ;;
-            *) loopmenu=0
-               return 0
-               ;;
+        "$_LvmCreateVG")
+            lvm_create
+            ;;
+        "$_LvmDelVG")
+            lvm_del_vg
+            ;;
+        "$_LvMDelAll")
+            lvm_del_all
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -821,7 +848,7 @@ lvm_create() {
         VG_SIZE_TYPE=$(vgdisplay $LVM_VG | grep 'VG Size' | awk '{print $4}')
 
         # Convert the VG size into GB and MB. These variables are used to keep tabs on space available and remaining
-        [[ ${VG_SIZE_TYPE:0:1} == "G" ]] && LVM_VG_MB=$(( VG_SIZE * 1000 )) || LVM_VG_MB=$VG_SIZE
+        [[ ${VG_SIZE_TYPE:0:1} == "G" ]] && LVM_VG_MB=$((VG_SIZE * 1000)) || LVM_VG_MB=$VG_SIZE
 
         DIALOG " $_LvmCreateVG " --msgbox "\n$_LvmPvDoneBody1 [${LVM_VG}] (${VG_SIZE} ${VG_SIZE_TYPE}) $_LvmPvDoneBody2.\n " 0 0 || return 0
     fi
@@ -853,7 +880,7 @@ lvm_create() {
         done
 
         DIALOG " $_LvmCreateVG (LV:$NUMBER_LOGICAL_VOLUMES) " --inputbox \
-          "\n[${LVM_VG}]: ${VG_SIZE}${VG_SIZE_TYPE} - (${LVM_VG_MB}MB $_LvmLvSizeBody1).\n\n$_LvmLvSizeBody2\n " 0 0 "" 2>${ANSWER} || return 0
+            "\n[${LVM_VG}]: ${VG_SIZE}${VG_SIZE_TYPE} - (${LVM_VG_MB}MB $_LvmLvSizeBody1).\n\n$_LvmLvSizeBody2\n " 0 0 "" 2>${ANSWER} || return 0
         LVM_LV_SIZE=$(cat ${ANSWER})
         check_lv_size
 
@@ -861,7 +888,7 @@ lvm_create() {
         while [[ $LV_SIZE_INVALID -eq 1 ]]; do
             DIALOG " $_ErrTitle " --msgbox "\n$_LvmLvSizeErrBody\n " 0 0
             DIALOG " $_LvmCreateVG (LV:$NUMBER_LOGICAL_VOLUMES) " --inputbox \
-              "\n[${LVM_VG}]: ${VG_SIZE}${VG_SIZE_TYPE} - (${LVM_VG_MB}MB $_LvmLvSizeBody1).\n\n$_LvmLvSizeBody2\n " 0 0 "" 2>${ANSWER} || return 0
+                "\n[${LVM_VG}]: ${VG_SIZE}${VG_SIZE_TYPE} - (${LVM_VG_MB}MB $_LvmLvSizeBody1).\n\n$_LvmLvSizeBody2\n " 0 0 "" 2>${ANSWER} || return 0
             LVM_LV_SIZE=$(cat ${ANSWER})
             check_lv_size
         done
@@ -870,7 +897,7 @@ lvm_create() {
         lvcreate -W y -qq -L ${LVM_LV_SIZE} ${LVM_VG} -n ${LVM_LV_NAME} 2>$ERR
         check_for_error "lvcreate -W y -qq -L ${LVM_LV_SIZE} ${LVM_VG} -n ${LVM_LV_NAME}" "$?"
         DIALOG " $_LvmCreateVG (LV:$NUMBER_LOGICAL_VOLUMES) " --msgbox "\nLV ${LVM_LV_NAME} (${LVM_LV_SIZE}) $_LvmPvDoneBody2.\n " 0 0
-        NUMBER_LOGICAL_VOLUMES=$(( NUMBER_LOGICAL_VOLUMES - 1 ))
+        NUMBER_LOGICAL_VOLUMES=$((NUMBER_LOGICAL_VOLUMES - 1))
     done
 
     # Now the final LV. Size is automatic.
@@ -887,7 +914,7 @@ lvm_create() {
     # Create the final LV
     lvcreate -W y -qq -l +100%FREE ${LVM_VG} -n ${LVM_LV_NAME} 2>$ERR
     check_for_error "lvcreate -W y -qq -l +100%FREE ${LVM_VG} -n ${LVM_LV_NAME}" "$?"
-    NUMBER_LOGICAL_VOLUMES=$(( NUMBER_LOGICAL_VOLUMES - 1 ))
+    NUMBER_LOGICAL_VOLUMES=$((NUMBER_LOGICAL_VOLUMES - 1))
     LVM=1
     DIALOG " $_LvmCreateVG " --yesno "\n$_LvmCompBody\n " 0 0 && show_devices || return 0
 }
@@ -901,19 +928,19 @@ check_lv_size() {
 
     # If not invalid so far, check for non numberic characters other than the last character
     if [[ $LV_SIZE_INVALID -eq 0 ]]; then
-        while [[ $chars -lt $(( ${#LVM_LV_SIZE} - 1 )) ]]; do
-            [[ ${LVM_LV_SIZE:chars:1} != [0-9] ]] && LV_SIZE_INVALID=1 && return 0;
-            chars=$(( chars + 1 ))
+        while [[ $chars -lt $((${#LVM_LV_SIZE} - 1)) ]]; do
+            [[ ${LVM_LV_SIZE:chars:1} != [0-9] ]] && LV_SIZE_INVALID=1 && return 0
+            chars=$((chars + 1))
         done
     fi
 
     # If not invalid so far, check that last character is a M/m or G/g
     if [[ $LV_SIZE_INVALID -eq 0 ]]; then
-        LV_SIZE_TYPE=$(echo ${LVM_LV_SIZE:$(( ${#LVM_LV_SIZE} - 1 )):1})
+        LV_SIZE_TYPE=$(echo ${LVM_LV_SIZE:$((${#LVM_LV_SIZE} - 1)):1})
 
         case $LV_SIZE_TYPE in
-            "m"|"M"|"g"|"G") LV_SIZE_INVALID=0 ;;
-            *) LV_SIZE_INVALID=1 ;;
+        "m" | "M" | "g" | "G") LV_SIZE_INVALID=0 ;;
+        *) LV_SIZE_INVALID=1 ;;
         esac
 
     fi
@@ -922,22 +949,23 @@ check_lv_size() {
     # If not, convert into MB for VG space remaining.
     if [[ ${LV_SIZE_INVALID} -eq 0 ]]; then
         case ${LV_SIZE_TYPE} in
-            "G"|"g")
-                if [[ $(( $(echo ${LVM_LV_SIZE:0:$(( ${#LVM_LV_SIZE} - 1 ))}) * 1000 )) -ge ${LVM_VG_MB} ]]; then
-                    LV_SIZE_INVALID=1
-                else
-                    LVM_VG_MB=$(( LVM_VG_MB - $(( $(echo ${LVM_LV_SIZE:0:$(( ${#LVM_LV_SIZE} - 1 ))}) * 1000 )) ))
-                fi
-                ;;
-            "M"|"m")
-                if [[ $(echo ${LVM_LV_SIZE:0:$(( ${#LVM_LV_SIZE} - 1 ))}) -ge ${LVM_VG_MB} ]]; then
-                    LV_SIZE_INVALID=1
-                else
-                    LVM_VG_MB=$(( LVM_VG_MB - $(echo ${LVM_LV_SIZE:0:$(( ${#LVM_LV_SIZE} - 1 ))}) ))
-                fi
-                ;;
-            *) LV_SIZE_INVALID=1
-                ;;
+        "G" | "g")
+            if [[ $(($(echo ${LVM_LV_SIZE:0:$((${#LVM_LV_SIZE} - 1))}) * 1000)) -ge ${LVM_VG_MB} ]]; then
+                LV_SIZE_INVALID=1
+            else
+                LVM_VG_MB=$((LVM_VG_MB - $(($(echo ${LVM_LV_SIZE:0:$((${#LVM_LV_SIZE} - 1))}) * 1000))))
+            fi
+            ;;
+        "M" | "m")
+            if [[ $(echo ${LVM_LV_SIZE:0:$((${#LVM_LV_SIZE} - 1))}) -ge ${LVM_VG_MB} ]]; then
+                LV_SIZE_INVALID=1
+            else
+                LVM_VG_MB=$((LVM_VG_MB - $(echo ${LVM_LV_SIZE:0:$((${#LVM_LV_SIZE} - 1))})))
+            fi
+            ;;
+        *)
+            LV_SIZE_INVALID=1
+            ;;
         esac
 
     fi
@@ -1021,14 +1049,15 @@ zfs_list_devs() {
 
 zfs_list_datasets() {
     case $1 in
-        "zvol")
-            zfs list -Ht volume -o name,volsize 2>/dev/null
-            ;;
-        "legacy")
-            zfs list -Ht filesystem -o name,mountpoint 2>/dev/null | grep "^.*/.*legacy$" | awk '{print $1}'
-            ;;
-        *)
-            zfs list -H -o name 2>/dev/null | grep "/"
+    "zvol")
+        zfs list -Ht volume -o name,volsize 2>/dev/null
+        ;;
+    "legacy")
+        zfs list -Ht filesystem -o name,mountpoint 2>/dev/null | grep "^.*/.*legacy$" | awk '{print $1}'
+        ;;
+    *)
+        zfs list -H -o name 2>/dev/null | grep "/"
+        ;;
     esac
 }
 
@@ -1156,10 +1185,9 @@ zfs_new_ds() {
     local zmount=$1
     local zpoolitem
 
-    for zpoolitem in `zfs_list_pools`; do
+    for zpoolitem in $(zfs_list_pools); do
         zplist="${zplist} ${zpoolitem} -"
     done
-
 
     if [[ ${zplist} ]]; then
         # select a zpool
@@ -1184,40 +1212,40 @@ zfs_new_ds() {
     local zname=$(cat ${ANSWER})
 
     case $zmount in
-        "legacy")
-            zfs_create_dataset ${zpool}/${zname} ${zmount} 2>$ERR
-            ;;
-        "zvol")
-            # get the size of the zvol
-            loopmenu=1
-            zfsmenubody=$_zfsZvolSizeMenuBody
-            while ((loopmenu)); do
-                DIALOG " $_zfsZvolSizeMenuTitle " --inputbox "\n$zfsmenubody\n " 0 0 "" 2>${ANSWER} || return 1
+    "legacy")
+        zfs_create_dataset ${zpool}/${zname} ${zmount} 2>$ERR
+        ;;
+    "zvol")
+        # get the size of the zvol
+        loopmenu=1
+        zfsmenubody=$_zfsZvolSizeMenuBody
+        while ((loopmenu)); do
+            DIALOG " $_zfsZvolSizeMenuTitle " --inputbox "\n$zfsmenubody\n " 0 0 "" 2>${ANSWER} || return 1
 
-                # validation
-                [[ $(cat ${ANSWER}) =~ ^[0-9]*$ ]] && loopmenu=0 || zfsmenubody=$_zfsZvolSizeMenuValidation
-            done
-            local zsize=$(cat ${ANSWER})
+            # validation
+            [[ $(cat ${ANSWER}) =~ ^[0-9]*$ ]] && loopmenu=0 || zfsmenubody=$_zfsZvolSizeMenuValidation
+        done
+        local zsize=$(cat ${ANSWER})
 
-            zfs create -V ${zsize}M ${zpool}/${zname} 2>$ERR
-            ;;
-        *)
-            # select a mount point
-            loopmenu=1
+        zfs create -V ${zsize}M ${zpool}/${zname} 2>$ERR
+        ;;
+    *)
+        # select a mount point
+        loopmenu=1
+        zfsmenubody=$_zfsMountMenuBody
+        while ((loopmenu)); do
+            DIALOG " $_zfsMountMenuTitle " --inputbox "\n$zfsmenubody\n " 0 0 "" 2>${ANSWER} || return 0
+            zmount=$(cat ${ANSWER})
             zfsmenubody=$_zfsMountMenuBody
-            while ((loopmenu)); do
-                DIALOG " $_zfsMountMenuTitle " --inputbox "\n$zfsmenubody\n " 0 0 "" 2>${ANSWER} || return 0
-                zmount=$(cat ${ANSWER})
-                zfsmenubody=$_zfsMountMenuBody
 
-                # validation
-                [[ $(findmnt -n ${MOUNTPOINT}/${zmount}) ]] && zfsmenubody=$_zfsMountMenuInUse
-                [[ ! ($zmount =~ ^/ || $zmount == none) ]] && zfsmenubody=$_zfsMountMenuNotValid
+            # validation
+            [[ $(findmnt -n ${MOUNTPOINT}/${zmount}) ]] && zfsmenubody=$_zfsMountMenuInUse
+            [[ ! ($zmount =~ ^/ || $zmount == none) ]] && zfsmenubody=$_zfsMountMenuNotValid
 
-                [[ $zfsmenubody == $_zfsMountMenuBody ]] && loopmenu=0
-            done
-            zfs_create_dataset ${zpool}/${zname} ${zmount} 2>$ERR
-            ;;
+            [[ $zfsmenubody == $_zfsMountMenuBody ]] && loopmenu=0
+        done
+        zfs_create_dataset ${zpool}/${zname} ${zmount} 2>$ERR
+        ;;
     esac
     check_for_error "new zfs dataset ${zpool}/${zname} on ${zmount}"
 }
@@ -1250,8 +1278,8 @@ zfs_destroy_dataset() {
     fi
 }
 
-zfs_set_property () {
-   local zlist
+zfs_set_property() {
+    local zlist
 
     # get dataset list and format for the menu
     local zds
@@ -1291,33 +1319,41 @@ zfs_menu_manual() {
     local -i loopmenu=1
     while ((loopmenu)); do
         DIALOG " $_zfsManualMenuTitle " --menu "\n$_zfsManualMenuBody\n " 22 60 8 \
-          "$_zfsManualMenuOptCreate" "" \
-          "$_zfsManualMenuOptImport" "" \
-          "$_zfsManualMenuOptNewFile" "" \
-          "$_zfsManualMenuOptNewLegacy" "" \
-          "$_zfsManualMenuOptNewZvol" "" \
-          "$_zfsManualMenuOptSet" "" \
-          "$_zfsManualMenuOptDestroy" "" \
-          "$_Back" "" 2>${ANSWER}
+            "$_zfsManualMenuOptCreate" "" \
+            "$_zfsManualMenuOptImport" "" \
+            "$_zfsManualMenuOptNewFile" "" \
+            "$_zfsManualMenuOptNewLegacy" "" \
+            "$_zfsManualMenuOptNewZvol" "" \
+            "$_zfsManualMenuOptSet" "" \
+            "$_zfsManualMenuOptDestroy" "" \
+            "$_Back" "" 2>${ANSWER}
 
         case $(cat ${ANSWER}) in
-            "$_zfsManualMenuOptCreate") zfs_create_zpool
-               ;;
-            "$_zfsManualMenuOptImport") zfs_import_pool
-               ;;
-            "$_zfsManualMenuOptNewFile") zfs_new_ds
-               ;;
-            "$_zfsManualMenuOptNewLegacy") zfs_new_ds "legacy"
-               ;;
-            "$_zfsManualMenuOptNewZvol") zfs_new_ds "zvol"
-               ;;
-            "$_zfsManualMenuOptSet") zfs_set_property
-               ;;
-            "$_zfsManualMenuOptDestroy") zfs_destroy_dataset
-               ;;
-            *) loopmenu=0
-               return 0
-               ;;
+        "$_zfsManualMenuOptCreate")
+            zfs_create_zpool
+            ;;
+        "$_zfsManualMenuOptImport")
+            zfs_import_pool
+            ;;
+        "$_zfsManualMenuOptNewFile")
+            zfs_new_ds
+            ;;
+        "$_zfsManualMenuOptNewLegacy")
+            zfs_new_ds "legacy"
+            ;;
+        "$_zfsManualMenuOptNewZvol")
+            zfs_new_ds "zvol"
+            ;;
+        "$_zfsManualMenuOptSet")
+            zfs_set_property
+            ;;
+        "$_zfsManualMenuOptDestroy")
+            zfs_destroy_dataset
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -1335,18 +1371,21 @@ zfs_menu() {
     declare -i loopmenu=1
     while ((loopmenu)); do
         DIALOG " $_PrepZFS " --menu "\n$_zfsMainMenuBody\n " 22 60 3 \
-          "$_zfsMainMenuOptAutomatic" "" \
-          "$_zfsMainMenuOptManual" "" \
-          "$_Back" "" 2>${ANSWER}
+            "$_zfsMainMenuOptAutomatic" "" \
+            "$_zfsMainMenuOptManual" "" \
+            "$_Back" "" 2>${ANSWER}
 
         case $(cat ${ANSWER}) in
-            "$_zfsMainMenuOptAutomatic") zfs_auto
-               ;;
-            "$_zfsMainMenuOptManual") zfs_menu_manual
-               ;;
-            *) loopmenu=0
-               return 0
-               ;;
+        "$_zfsMainMenuOptAutomatic")
+            zfs_auto
+            ;;
+        "$_zfsMainMenuOptManual")
+            zfs_menu_manual
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -1374,9 +1413,9 @@ make_esp() {
             else
                 _MntUefiMessage="$_MntUefiCrypt"
             fi
-            DIALOG " $_PrepMntPart " --radiolist "\n$_MntUefiMessage\n "  0 0 2 \
-            "/boot/efi" "" on \
-            "/boot" "" off 2>${ANSWER}
+            DIALOG " $_PrepMntPart " --radiolist "\n$_MntUefiMessage\n " 0 0 2 \
+                "/boot/efi" "" on \
+                "/boot" "" off 2>${ANSWER}
 
             if [[ $(cat ${ANSWER}) != "" ]]; then
                 UEFI_MOUNT=$(cat ${ANSWER})
@@ -1414,7 +1453,7 @@ mount_partitions() {
     for i in $(zfs_list_datasets "legacy"); do
         PARTITIONS="${PARTITIONS} ${i}"
         PARTITIONS="${PARTITIONS} zfs"
-        NUMBER_PARTITIONS=$(( NUMBER_PARTITIONS + 1 ))
+        NUMBER_PARTITIONS=$((NUMBER_PARTITIONS + 1))
     done
 
     # Filter out partitions that have already been mounted and partitions that just contain crypt or zfs devices
@@ -1439,10 +1478,10 @@ mount_partitions() {
         echo ${ROOT_PART} > /tmp/.root_partitioni
         echo ${ROOT_PART} > /tmp/.root_partition
 
-	# Reset the mountpoint variable, in case this is the second time through this menu and old state is still around
-	MOUNT=""
+        # Reset the mountpoint variable, in case this is the second time through this menu and old state is still around
+        MOUNT=""
 
-	# Format with FS (or skip) -> # Make the directory and mount. Also identify LUKS and/or LVM
+        # Format with FS (or skip) -> # Make the directory and mount. Also identify LUKS and/or LVM
         select_filesystem && mount_current_partition || return 0
 
         ini mount.root "${PARTITION}"
@@ -1477,25 +1516,24 @@ mount_partitions() {
     for i in $(zfs_list_datasets "legacy"); do
         PARTITIONS="${PARTITIONS} ${i}"
         PARTITIONS="${PARTITIONS} zfs"
-        NUMBER_PARTITIONS=$(( NUMBER_PARTITIONS + 1 ))
+        NUMBER_PARTITIONS=$((NUMBER_PARTITIONS + 1))
     done
 
     for part in $(list_mounted); do
         delete_partition_in_list $part
     done
 
-
     # All other partitions
-    while [[ $NUMBER_PARTITIONS > 0 ]]; do
+    while (( $NUMBER_PARTITIONS > 0 )); do
         DIALOG " $_PrepMntPart " --menu "\n$_ExtPartBody\n " 0 0 12 "$_Done" $"-" ${PARTITIONS} 2>${ANSWER} || return 0
-        PARTITION=$(cat ${ANSWER})
+        PARTITION=$(<"${ANSWER}")
 
         if [[ $PARTITION == $_Done ]]; then
-                make_esp
-                get_cryptroot
-                get_cryptboot
-                echo "$LUKS_DEV" > /tmp/.luks_dev
-                return 0;
+            make_esp
+            get_cryptroot
+            get_cryptboot
+            echo "$LUKS_DEV" > /tmp/.luks_dev
+            return 0;
         else
             MOUNT=""
             select_filesystem
@@ -1520,7 +1558,7 @@ mount_partitions() {
 
             # Determine if a seperate /boot is used. 0 = no seperate boot, 1 = seperate non-lvm boot,
             # 2 = seperate lvm boot. For Grub configuration
-            if  [[ $MOUNT == "/boot" ]]; then
+            if [[ $MOUNT == "/boot" ]]; then
                 [[ $(lsblk -lno TYPE ${PARTITION} | grep "lvm") != "" ]] && LVM_SEP_BOOT=2 || LVM_SEP_BOOT=1
             fi
         fi
@@ -1528,7 +1566,7 @@ mount_partitions() {
 }
 
 get_cryptroot() {
-        # Identify if /mnt or partition is type "crypt" (LUKS on LVM, or LUKS alone)
+    # Identify if /mnt or partition is type "crypt" (LUKS on LVM, or LUKS alone)
     if $(lsblk | sed -r 's/^[^[:alnum:]]+//' | awk '/\/mnt$/ {print $6}' | grep -q crypt) || $(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/\/mnt$/,/part/p" | awk '{print $6}' | grep -q crypt); then
         LUKS=1
         root_name=$(mount | awk '/\/mnt / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
@@ -1577,7 +1615,7 @@ get_cryptroot() {
 
 }
 
-get_cryptboot(){
+get_cryptboot() {
     # If /boot is encrypted
     if $(lsblk | sed -r 's/^[^[:alnum:]]+//' | awk '/\/mnt\/boot$/ {print $6}' | grep -q crypt) || $(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/\/mnt\/boot$/,/part/p" | awk '{print $6}' | grep -q crypt); then
 
@@ -1611,12 +1649,12 @@ get_cryptboot(){
 
 btrfs_subvolumes() {
     #1) save mount options and name of the root partition
-    mount | grep "on /mnt " | grep -Po '(?<=\().*(?=\))' > /tmp/.root_mount_options
+    mount | grep "on /mnt " | grep -Po '(?<=\().*(?=\))' >/tmp/.root_mount_options
     #lsblk -lno MOUNTPOINT,NAME | awk '/^\/mnt / {print $2}' > /tmp/.root_partition
     #2) choose automatic or manual mode
     DIALOG " Choose mode " --menu "\n$_Note\nAutomatic mode is designed to\nallow integration with snapper,\nnon-recursive snapshots,\nseparating system and user data\nand restoring snapshots without losing data. " 0 0 2 \
-      "1" "automatic" \
-      "2" "manual" 2>/tmp/.subvol_mode
+        "1" "automatic" \
+        "2" "manual" 2>/tmp/.subvol_mode
 
     if [[ $(cat /tmp/.subvol_mode) != "" ]]; then
         if [[ $(cat /tmp/.subvol_mode) -eq 2 ]]; then

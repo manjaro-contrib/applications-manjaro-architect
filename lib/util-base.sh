@@ -1,4 +1,4 @@
-# !/bin/bash
+#!/bin/bash
 #
 # Architect Installation Framework (2016-2017)
 #
@@ -33,7 +33,7 @@ enable_services() {
     echo "Enabling services"
     source $profile
     [[ -z ${enable_systemd} ]] && \
-      enable_systemd=('avahi-daemon' 'bluetooth' 'cronie' 'ModemManager' 'NetworkManager' 'org.cups.cupsd' 'tlp' 'haveged' 'ufw' 'apparmor' 'snapd.apparmor' 'snapd' 'fstrim.timer')
+        enable_systemd=('avahi-daemon' 'bluetooth' 'cronie' 'ModemManager' 'NetworkManager' 'org.cups.cupsd' 'tlp' 'haveged' 'ufw' 'apparmor' 'snapd.apparmor' 'snapd' 'fstrim.timer')
     echo "${enable_systemd[@]}" | xargs -n1 > /tmp/.services
     for service in $(cat /tmp/.services); do
         if [[ -e "/mnt/usr/lib/systemd/system/$service.service" ]]; then
@@ -85,7 +85,7 @@ install_extra() {
     # Offer to install various "common" packages.
     local options=() nb=0
     cpkgs="manjaro-settings-manager pamac octopi pacli pacui fish fisherman zsh zsh-completions \
-      manjaro-zsh-config mhwd-chroot bmenu clonezilla snapper snap-pac manjaro-tools-iso manjaro-tools-base manjaro-tools-pkg"
+        manjaro-zsh-config mhwd-chroot bmenu clonezilla snapper snap-pac manjaro-tools-iso manjaro-tools-base manjaro-tools-pkg"
     for p in ${cpkgs}; do
         ! grep "$p" /mnt/.desktop && options+=("$p" "" off)
     done
@@ -108,7 +108,7 @@ filter_packages() {
         cat "$pkgs_src" /mnt/.desktop >> $pkgs_target 2>$ERR
         check_for_error "$FUNCNAME" $?
     else
-        cat "$pkgs_src" >> $pkgs_target 2>$ERR
+        cat "$pkgs_src" >> $pkgs_target 2> $ERR
         check_for_error "$FUNCNAME" $?
     fi
 
@@ -209,8 +209,8 @@ install_base() {
     while ((loopmenu)); do
         # Choose kernel and possibly base-devel
         DIALOG " $_InstBseTitle " --checklist "\n$_InstStandBseBody$_UseSpaceBar\n " 0 0 15 \
-          "yay + base-devel" "-" off \
-          $(cat /tmp/.available_kernels | awk '$0=$0" - off"') 2>${PACKAGES} || { loopmenu=0; return 0; }
+            "yay + base-devel" "-" off \
+            $(cat /tmp/.available_kernels | awk '$0=$0" - off"') 2>${PACKAGES} || { loopmenu=0; return 0; }
         if [[ ! $(grep "linux" ${PACKAGES}) ]]; then
             # Check if a kernel is already installed
             ls ${MOUNTPOINT}/boot/*.img >/dev/null 2>&1
@@ -235,17 +235,17 @@ install_base() {
 
     # Choose wanted kernel modules
     DIALOG " $_ChsAddPkgs " --checklist "\n$_UseSpaceBar\n " 0 0 12 \
-      "KERNEL-headers" "-" off \
-      "KERNEL-acpi_call" "-" off \
-      "KERNEL-ndiswrapper" "-" off \
-      "KERNEL-broadcom-wl" "-" off \
-      "KERNEL-r8168" "-" off \
-      "KERNEL-rt3562sta" "-" off \
-      "KERNEL-tp_smapi" "-" off \
-      "KERNEL-vhba-module" "-" off \
-      "KERNEL-virtualbox-host-modules" "-" off \
-      "KERNEL-spl" "-" $zfs_is_checked \
-      "KERNEL-zfs" "-" $zfs_is_checked 2>/tmp/.modules || return 0
+        "KERNEL-headers" "-" off \
+        "KERNEL-acpi_call" "-" off \
+        "KERNEL-ndiswrapper" "-" off \
+        "KERNEL-broadcom-wl" "-" off \
+        "KERNEL-r8168" "-" off \
+        "KERNEL-rt3562sta" "-" off \
+        "KERNEL-tp_smapi" "-" off \
+        "KERNEL-vhba-module" "-" off \
+        "KERNEL-virtualbox-host-modules" "-" off \
+        "KERNEL-spl" "-" $zfs_is_checked \
+        "KERNEL-zfs" "-" $zfs_is_checked 2>/tmp/.modules || return 0
 
     if [[ $(cat /tmp/.modules) != "" ]]; then
         check_for_error "modules: $(cat /tmp/.modules)"
@@ -265,12 +265,13 @@ install_base() {
     local err=$?
     set +o pipefail
     check_for_error "install basepkgs" $err || {
-        DIALOG " $_InstBseTitle " --msgbox "\n$_InstFail\n " 0 0; HIGHLIGHT_SUB=2;
+        DIALOG " $_InstBseTitle " --msgbox "\n$_InstFail\n " 0 0
+        HIGHLIGHT_SUB=2
         if [[ $err == 255 ]]; then
             cat /tmp/basestrap.log
             read -n1 -s # or ? exit $err
         fi
-        return 1;
+        return 1
     }
 
     # copy keymap and consolefont settings to target
@@ -279,35 +280,34 @@ install_base() {
 
     # mkinitcpio handling for specific filesystems
     case $(findmnt -ln -o FSTYPE ${MOUNTPOINT}) in
-        btrfs)
-            BTRFS_ROOT=1
-            sed -e '/^HOOKS=/s/\ fsck//g' -e '/^MODULES=/s/"$/ btrfs"/g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-            check_for_error "root on btrfs volume. Amend mkinitcpio."
-            ;;
-        nilfs2)
+    btrfs)
+        BTRFS_ROOT=1
+        sed -e '/^HOOKS=/s/\ fsck//g' -e '/^MODULES=/s/"$/ btrfs"/g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
+        check_for_error "root on btrfs volume. Amend mkinitcpio."
+        ;;
+    nilfs2)
+        sed -e '/^HOOKS=/s/\ fsck//g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
+        check_for_error "root on nilfs2 volume. Amend mkinitcpio."
+        ;;
+    zfs)
+        ZFS_ROOT=1
+        # the order is important here so strip out what we want changed and put it back in the correct order
+        sed -e '/^HOOKS=/s/\ filesystems//g' -e '/^HOOKS=/s/\ keyboard/\ keyboard\ zfs\ filesystems/g' -e '/^HOOKS=/s/\ fsck//g' -e '/^FILES=/c\FILES=("/usr/lib/libgcc_s.so.1")' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
+        check_for_error "root on zfs volume. Amend mkinitcpio."
+        ;;
+    *)
+        if $FSCK_HOOK; then
+            # Remove fsck unless chosen otherwise
             sed -e '/^HOOKS=/s/\ fsck//g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-            check_for_error "root on nilfs2 volume. Amend mkinitcpio."
-            ;;
-        zfs)
-            ZFS_ROOT=1
-            # the order is important here so strip out what we want changed and put it back in the correct order
-            sed -e '/^HOOKS=/s/\ filesystems//g' -e '/^HOOKS=/s/\ keyboard/\ keyboard\ zfs\ filesystems/g' -e '/^HOOKS=/s/\ fsck//g' -e '/^FILES=/c\FILES=("/usr/lib/libgcc_s.so.1")' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-            check_for_error "root on zfs volume. Amend mkinitcpio."
-            ;;
-        *)
-            if $FSCK_HOOK; then
-                # Remove fsck unless chosen otherwise
-                sed -e '/^HOOKS=/s/\ fsck//g' -i ${MOUNTPOINT}/etc/mkinitcpio.conf
-                check_for_error "no fsck specified. Removing fsck hook from mkinitcpio.conf."
-            fi
+            check_for_error "no fsck specified. Removing fsck hook from mkinitcpio.conf."
+        fi
 
-            ;;
+        ;;
     esac
-
 
     # check to see if raid is needed for boot
     # if mount point is on raid then it is needed
-    if [[ $(lsblk -lno TYPE,MOUNTPOINT | grep -E "raid.*${MOUNTPOINT}" | wc -l)> 0 ]]; then
+    if [[ $(lsblk -lno TYPE,MOUNTPOINT | grep -E "raid.*${MOUNTPOINT}" | wc -l) > 0 ]]; then
         raid_needed=true
 
     # put all the lines of lsblk, before the mountpoint, into an array
@@ -318,32 +318,31 @@ install_base() {
 
         old_ifs="$IFS"
         IFS=$'\n'
-        lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed  "/\/${MOUNTPOINT:1}$/q"))
+        lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed "/\/${MOUNTPOINT:1}$/q"))
         IFS="$old_ifs"
 
-        for (( i=${#lsblk_lines[@]}-1 ; i>=0 ; i-- )) ; do
+        for ((i = ${#lsblk_lines[@]} - 1; i >= 0; i--)); do
             if [[ $(echo ${lsblk_lines[i]} | grep "^lvm" | wc -l) > 0 ]]; then
-                    sed -i '/lvm2/b; s/\<block\>/& lvm2/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    continue
+                sed -i '/lvm2/b; s/\<block\>/& lvm2/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                continue
             fi
             if [[ $(echo ${lsblk_lines[i]} | grep "^crypt" | wc -l) > 0 ]]; then
-                    sed -i '/encrypt/b; s/\<block\>/& encrypt/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    sed -i '/keymap/b; s/\<autodetect\>/& keymap/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    sed -i '/keyboard/b; s/\<autodetect\>/& keyboard/' ${MOUNTPOINT}/etc/mkinitcpio.conf
-                    continue
+                sed -i '/encrypt/b; s/\<block\>/& encrypt/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                sed -i '/keymap/b; s/\<autodetect\>/& keymap/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                sed -i '/keyboard/b; s/\<autodetect\>/& keyboard/' ${MOUNTPOINT}/etc/mkinitcpio.conf
+                continue
             fi
             if [[ $(echo ${lsblk_lines[i]} | grep "^raid" | wc -l) > 0 ]]; then
-                    raid_needed=true
-                    raid_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
-                    continue
+                raid_needed=true
+                raid_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
+                continue
             fi
             if [[ $(echo ${lsblk_lines[i]} | grep "^part" | wc -l) > 0 ]]; then
-                    break
+                break
             fi
         done
 
     fi
-
 
     # add mkinitcpio raid binary and hook, if root partition is on raid
     if [ "$raid_needed" = true ]; then
@@ -358,7 +357,7 @@ install_base() {
 
         # get newest kernel and initramfs
         newest_kernel=$(ls ${MOUNTPOINT}/lib/modules | grep '^[0-9]' | sort | tail -n 1)
-        newest_initramfs=$(ls ${MOUNTPOINT}/boot | grep "initramfs" | grep -v "fallback"| sort | tail -n 1)
+        newest_initramfs=$(ls ${MOUNTPOINT}/boot | grep "initramfs" | grep -v "fallback" | sort | tail -n 1)
 
         # initramfs needs to be recomiled with raid support
         manjaro-chroot ${MOUNTPOINT} mkinitcpio -c /etc/mkinitcpio.conf -g /boot/${newest_initramfs} -k ${newest_kernel}
@@ -373,7 +372,6 @@ install_base() {
     [[ $((LVM + LUKS)) -eq 2 ]] && { sed -i 's/block filesystems keyboard/block consolefont keymap keyboard encrypt lvm2 filesystems/g' ${MOUNTPOINT}/etc/mkinitcpio.conf 2>$ERR; check_for_error "add lvm/luks hooks" $?; }
 
     [[ $((LVM + LUKS + BTRFS_ROOT + ZFS_ROOT)) -gt 0 ]] && { arch_chroot "mkinitcpio -P" 2>$ERR; check_for_error "re-run mkinitcpio" $?; }
-
 
     # if we are using a zfs root we should enable the zfs services
     if [ $ZFS == 1 ]; then
@@ -426,22 +424,22 @@ install_bootloader() {
 
     old_ifs="$IFS"
     IFS=$'\n'
-    lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed  "/\/${MOUNTPOINT:1}$/q"))
+    lsblk_lines=($(lsblk -lno TYPE,NAME,MOUNTPOINT | sed "/\/${MOUNTPOINT:1}$/q"))
     IFS="$old_ifs"
 
-    for (( i=${#lsblk_lines[@]}-1 ; i>=0 ; i-- )) ; do
+    for ((i = ${#lsblk_lines[@]} - 1; i >= 0; i--)); do
         if [[ $(echo ${lsblk_lines[i]} | grep "^crypt" | wc -l) > 0 ]]; then
-                luks_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
-                luks_needed=true
-                continue
+            luks_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
+            luks_needed=true
+            continue
         fi
         if [[ $(echo ${lsblk_lines[i]} | grep "^raid" | wc -l) > 0 ]]; then
-                raid_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
-                raid_needed=true
-                continue
+            raid_device_name=$(echo ${lsblk_lines[i]} | cut -f2 -d' ')
+            raid_needed=true
+            continue
         fi
         if [[ $(echo ${lsblk_lines[i]} | grep "^part" | wc -l) > 0 ]]; then
-                break
+            break
         fi
     done
 
@@ -458,18 +456,21 @@ uefi_bootloader() {
     [[ -z $(mount | grep /sys/firmware/efi/efivars) ]] && mount -t efivarfs efivarfs /sys/firmware/efi/efivars
 
     DIALOG " $_InstUefiBtTitle " --menu "\n$_bootloaderInfo\n " 23 60 3 \
-      "1" "grub" \
-      "2" "refind" \
-      "3" "systemd-boot" 2>/tmp/.bootloader
+        "1" "grub" \
+        "2" "refind" \
+        "3" "systemd-boot" 2>/tmp/.bootloader
 
-        case $(cat /tmp/.bootloader) in
-        "1") install_grub_uefi
-            ;;
-        "2") install_refind
-            ;;
-        "3") install_systemd_boot
-            ;;
-        esac
+    case $(cat /tmp/.bootloader) in
+    "1")
+        install_grub_uefi
+        ;;
+    "2")
+        install_refind
+        ;;
+    "3")
+        install_systemd_boot
+        ;;
+    esac
 }
 
 install_grub_uefi() {
@@ -526,7 +527,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
         sed -e '/^grub-install /s/$/ --removable/g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
     fi
     # If the root is on btrfs-subvolume, amend grub installation
-    if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then
+    if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5); then
         sed -e 's/ grub-btrfs//g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
     fi
     # If encryption used amend grub
@@ -538,7 +539,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
     # If Full disk encryption is used, use a keyfile
     if $fde; then
         echo "Full disk encryption enabled"
-        sed  -i '3a\grep -q "^GRUB_ENABLE_CRYPTODISK=y" /etc/default/grub || sed -i "s/#GRUB_ENABLE_CRYPTODISK=y/GRUB_ENABLE_CRYPTODISK=y/" /etc/default/grub' ${MOUNTPOINT}/usr/bin/grub_installer.sh
+        sed -i '3a\grep -q "^GRUB_ENABLE_CRYPTODISK=y" /etc/default/grub || sed -i "s/#GRUB_ENABLE_CRYPTODISK=y/GRUB_ENABLE_CRYPTODISK=y/" /etc/default/grub' ${MOUNTPOINT}/usr/bin/grub_installer.sh
     fi
     #install grub
     arch_chroot "grub_installer.sh" 2>$ERR
@@ -559,7 +560,6 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
     fi
 
 }
-
 
 install_refind() {
     DIALOG " $_InstUefiBtTitle " --yesno "\n$_InstRefindBody\n " 0 0 || return 0
@@ -588,8 +588,8 @@ install_refind() {
     # If root is on exotic filesystem, add drivers
     rootfs=$(mount | awk '/\/mnt / {print $5}')
     case $rootfs in
-        nilfs2|xfs|jfs) cp /usr/share/refind/drivers_x64/"$rootfs"_x64.efi ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/drivers_x64/
-            ;;
+    nilfs2|xfs|jfs) cp /usr/share/refind/drivers_x64/"$rootfs"_x64.efi ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/drivers_x64/
+        ;;
     esac
     # Mount as rw
     #sed -i 's/ro\ /rw\ \ /g' /mnt/boot/refind_linux.conf
@@ -597,7 +597,7 @@ install_refind() {
     # Boot in graphics mode
     sed -i -e '/use_graphics_for/ s/^#*//' ${MOUNTPOINT}${UEFI_MOUNT}/EFI/refind/refind.conf
     # Set appropriate rootflags if installed on btrs subvolume
-    if $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then
+    if $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5); then
         rootflag="rootflags=$(mount | awk '$3 == "/mnt" {print $6}' | sed 's/^.*subvol=/subvol=/' | sed -e 's/,.*$/,/p' | sed 's/)//g')"
         sed -i "s|\"$|\ $rootflag\"|g" /mnt/boot/refind_linux.conf
     fi
@@ -618,8 +618,8 @@ install_refind() {
     rootsubvol=$(findmnt -o TARGET,SOURCE | awk '/\/mnt / {print $2}' | grep -o "\[.*\]" | cut -d "[" -f2 | cut -d "]" -f1 | sed 's/^\///')
     UCODE=$(arch_chroot "pacman -Qqs ucode" 2>$ERR)
     if [[ $(echo ${UCODE} | wc -l) -gt 1 ]]; then
-    # set microcode
-        if findmnt -o TARGET,SOURCE | grep -q "/mnt/boot " ; then
+        # set microcode
+        if findmnt -o TARGET,SOURCE | grep -q "/mnt/boot "; then
             #there is a separate boot, path to microcode is at partition root
             sed -i "s|\"$| initrd=/intel-ucode.img initrd=/amd-ucode.img initrd=/initramfs-%v.img\"|g" /mnt/boot/refind_linux.conf
         elif [[ -n "$rootsubvol" ]]; then
@@ -630,7 +630,7 @@ install_refind() {
             sed -i "s|\"$| initrd=/boot/intel-ucode.img initrd=/boot/amd-ucode.img initrd=/boot/initramfs-%v.img\"|g" /mnt/boot/refind_linux.conf
         fi
     else
-        if findmnt -o TARGET,SOURCE | grep -q "/mnt/boot " ; then
+        if findmnt -o TARGET,SOURCE | grep -q "/mnt/boot "; then
             #there is a separate boot, path to microcode is at partition root
             sed -i "s|\"$| initrd=/${UCODE}.img initrd=/initramfs-%v.img\"|g" /mnt/boot/refind_linux.conf
         elif [[ -n "$rootsubvol" ]]; then
@@ -668,12 +668,11 @@ install_systemd_boot() {
     sleep 2
 }
 
-
 # Grub auto-detects installed kernels, etc. Syslinux does not, hence the extra code for it.
 bios_bootloader() {
     DIALOG " $_InstBiosBtTitle " --menu "\n$_InstGrubBody\n " 0 0 2 \
-      "grub" "" \
-      "grub + os-prober" "" 2>${PACKAGES} || return 0
+        "grub" "" \
+        "grub + os-prober" "" 2>${PACKAGES} || return 0
     clear
 
     # If something has been selected, act
@@ -690,23 +689,23 @@ bios_bootloader() {
             # If a device has been selected, configure
             if [[ $DEVICE != "" ]]; then
                 # if /boot is LVM (whether using a seperate /boot mount or not), amend grub
-                if ( [[ $LVM -eq 1 ]] && [[ $LVM_SEP_BOOT -eq 0 ]] ) || [[ $LVM_SEP_BOOT -eq 2 ]]; then
+                if ([[ $LVM -eq 1 ]] && [[ $LVM_SEP_BOOT -eq 0 ]]) || [[ $LVM_SEP_BOOT -eq 2 ]]; then
                     sed -i "s/GRUB_PRELOAD_MODULES=\"/GRUB_PRELOAD_MODULES=\"lvm /g" ${MOUNTPOINT}/etc/default/grub
                     sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
                 fi
 
                 # If root is on btrfs volume, amend grub
-                [[ $(findmnt -no FSTYPE ${MOUNTPOINT}) == "btrfs" ]] && \
-                  sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
+                [[ $(findmnt -no FSTYPE ${MOUNTPOINT}) == "btrfs" ]] &&
+                    sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
 
                 # Same setting is needed for LVM
-                [[ LVM == 1 ]] && \
-                  sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
+                [[ LVM == 1 ]] &&
+                    sed -e '/GRUB_SAVEDEFAULT/ s/^#*/#/' -i ${MOUNTPOINT}/etc/default/grub
 
                 # grub config changes for zfs root
                 if [ $(findmnt -ln -o FSTYPE ${MOUNTPOINT}) == "zfs" ]; then
                     # zfs needs ZPOOL_VDEV_NAME_PATH set to properly find the device
-                    echo ZPOOL_VDEV_NAME_PATH=YES >> ${MOUNTPOINT}/etc/environment
+                    echo ZPOOL_VDEV_NAME_PATH=YES >>${MOUNTPOINT}/etc/environment
                     export ZPOOL_VDEV_NAME_PATH=YES
                     # write this to a script so we can properly set ZPOOL_VDEV_NAME_PATH in the chroot
                     echo -e "# "'!'"/bin/bash
@@ -729,23 +728,23 @@ grub-install --target=i386-pc --recheck $DEVICE
 pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
                 # If the root is on btrfs-subvolume, amend grub installation
-                if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5) ; then
+                if ! $(mount | awk '$3 == "/mnt" {print $0}' | grep btrfs | grep -qv subvolid=5); then
                     sed -e 's/ grub-btrfs//g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
                 # If encryption used amend grub
                 if [[ $(cat /tmp/.luks_dev) != "" ]]; then
                     sed -i '/noconfirm grub-theme-manjaro/d' ${MOUNTPOINT}/usr/bin/grub_installer.sh
-                    echo "sed -i \"s~GRUB_CMDLINE_LINUX=.*~GRUB_CMDLINE_LINUX=\\\""$(cat /tmp/.luks_dev | awk '{print $1}')\\\"~g\"" /etc/default/grub" >> ${MOUNTPOINT}/usr/bin/grub_installer.sh && echo "adding kernel parameter $(cat /tmp/.luks_dev)"
+                    echo "sed -i \"s~GRUB_CMDLINE_LINUX=.*~GRUB_CMDLINE_LINUX=\\\""$(cat /tmp/.luks_dev | awk '{print $1}')\\\"~g\"" /etc/default/grub" >>${MOUNTPOINT}/usr/bin/grub_installer.sh && echo "adding kernel parameter $(cat /tmp/.luks_dev)"
                     echo "pacman -S --noconfirm grub-theme-manjaro" >> ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
                 # If Full disk encryption is used, use a keyfile
                 if $fde; then
                     echo "Full disk encryption enabled"
-                    sed  -i '3a\grep -q "^GRUB_ENABLE_CRYPTODISK=y" /etc/default/grub || sed -i "s/#GRUB_ENABLE_CRYPTODISK=y/GRUB_ENABLE_CRYPTODISK=y/" /etc/default/grub' ${MOUNTPOINT}/usr/bin/grub_installer.sh
+                    sed -i '3a\grep -q "^GRUB_ENABLE_CRYPTODISK=y" /etc/default/grub || sed -i "s/#GRUB_ENABLE_CRYPTODISK=y/GRUB_ENABLE_CRYPTODISK=y/" /etc/default/grub' ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
 
                 # Remove os-prober if not selected
-                if ! cat ${PACKAGES} | grep -q os-prober ; then
+                if ! cat ${PACKAGES} | grep -q os-prober; then
                     sed -e 's/ os-prober//g' -i ${MOUNTPOINT}/usr/bin/grub_installer.sh
                 fi
                 [[ -f ${MOUNTPOINT}/usr/bin/grub_installer.sh ]] && chmod a+x ${MOUNTPOINT}/usr/bin/grub_installer.sh
@@ -770,7 +769,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
         else
             # Syslinux
             DIALOG " $_InstSysTitle " --menu "\n$_InstSysBody\n " 0 0 2 \
-              "syslinux-install_update -iam" "[MBR]" "syslinux-install_update -i" "[/]" 2>${PACKAGES}
+                "syslinux-install_update -iam" "[MBR]" "syslinux-install_update -i" "[/]" 2>${PACKAGES}
 
             # If an installation method has been chosen, run it
             if [[ $(cat ${PACKAGES}) != "" ]]; then
@@ -794,7 +793,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
                   ../vmlinuz-linux\n\tAPPEND root=${ROOT_PART} rw\n\tINITRD ../initramfs-linux-fallback.img" >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
                 [[ -e ${MOUNTPOINT}/boot/initramfs-linux-grsec.img ]] && echo -e "\n\nLABEL arch\n\tMENU LABEL Manjaro Linux Fallback realtime\n\tLINUX \
                   ../vmlinuz-linux-grsec\n\tAPPEND root=${ROOT_PART} rw\n\tINITRD ../initramfs-linux-grsec-fallback.img" \
-                  >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
+                    >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
                 [[ -e ${MOUNTPOINT}/boot/initramfs-linux-zen.img ]] && echo -e "\n\nLABEL arch\n\tMENU LABEL Manjaro Linux Fallbacl Zen\n\tLINUX \
                   ../vmlinuz-linux-zen\n\tAPPEND root=${ROOT_PART} rw\n\tINITRD ../initramfs-linux-zen-fallback.img" >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
 
@@ -805,7 +804,7 @@ pacman -S --noconfirm grub-theme-manjaro" > ${MOUNTPOINT}/usr/bin/grub_installer
                 echo -e "\n\nLABEL hdt\n\tMENU LABEL HDT (Hardware Detection Tool)\n\tCOM32 hdt.c32" >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
                 echo -e "\n\nLABEL reboot\n\tMENU LABEL Reboot\n\tCOM32 reboot.c32" >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
                 echo -e "\n\n#LABEL windows\n\t#MENU LABEL Windows\n\t#COM32 chain.c32\n\t#APPEND root=/dev/sda2 rw" \
-                  >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
+                    >> ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
                 echo -e "\n\nLABEL poweroff\n\tMENU LABEL Poweroff\n\tCOM32 poweroff.c32" ${MOUNTPOINT}/boot/syslinux/syslinux.cfg
             fi
         fi
@@ -836,13 +835,13 @@ boot_encrypted_setting() {
         #There is no separate /boot parition
         root_name=$(mount | awk '/\/mnt / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
         # Check if root is encrypted
-        if  [[ "$LUKS" == 1 ]]; then
+        if [[ "$LUKS" == 1 ]]; then
             fde=true
             setup_luks_keyfile
-        elif $(lsblk "/dev/mapper/$root_name" | grep -q 'crypt' ); then
+        elif $(lsblk "/dev/mapper/$root_name" | grep -q 'crypt'); then
             fde=true
             setup_luks_keyfile
-        elif $(lsblk | grep "/mnt$" | grep -q 'crypt' ); then
+        elif $(lsblk | grep "/mnt$" | grep -q 'crypt'); then
             fde=true
             setup_luks_keyfile
         # Check if root is on encrypted lvm volume
@@ -853,14 +852,14 @@ boot_encrypted_setting() {
     else
         # There is a separate /boot. Check if it is encrypted
         boot_name=$(mount | awk '/\/mnt\/boot / {print $1}' | sed s~/dev/mapper/~~g | sed s~/dev/~~g)
-        if $(lsblk | grep '/mnt/boot' | grep -q 'crypt' ); then
+        if $(lsblk | grep '/mnt/boot' | grep -q 'crypt'); then
             fde=true
             setup_luks_keyfile
         # Check if the /boot is inside encrypted lvm volume
         elif $(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/$boot_name/,/disk/p" | awk '{print $6}' | grep -q crypt); then
             fde=true
             setup_luks_keyfile
-        elif $(lsblk "/dev/mapper/$boot_name" | grep -q 'crypt' ); then
+        elif $(lsblk "/dev/mapper/$boot_name" | grep -q 'crypt'); then
             fde=true
             setup_luks_keyfile
         fi
@@ -870,10 +869,10 @@ boot_encrypted_setting() {
 
 recheck_luks() {
     # Check if there is separate encrypted /boot partition
-    if $(lsblk | grep '/mnt/boot' | grep -q 'crypt' ); then
+    if $(lsblk | grep '/mnt/boot' | grep -q 'crypt'); then
         LUKS=1
     # Check if root is encrypted and there is no separate /boot
-    elif $(lsblk | grep "/mnt$" | grep -q 'crypt' ) && [[ $(lsblk | grep "/mnt/boot$") == "" ]]; then
+    elif $(lsblk | grep "/mnt$" | grep -q 'crypt') && [[ $(lsblk | grep "/mnt/boot$") == "" ]]; then
         LUKS=1
     # Check if root is on encrypted lvm volume
     elif $(lsblk -i | tac | sed -r 's/^[^[:alnum:]]+//' | sed -n -e "/$root_name/,/disk/p" | awk '{print $6}' | grep -q crypt); then
@@ -886,10 +885,10 @@ recheck_luks() {
 # Function will not allow incorrect UUID type for installed system.
 generate_fstab() {
     DIALOG " $_ConfBseFstab " --menu "\n$_FstabBody\n " 0 0 4 \
-      "fstabgen -U -p" "$_FstabDevUUID" \
-      "fstabgen -p" "$_FstabDevName" \
-      "fstabgen -L -p" "$_FstabDevLabel" \
-      "fstabgen -t PARTUUID -p" "$_FstabDevPtUUID" 2>${ANSWER}
+        "fstabgen -U -p" "$_FstabDevUUID" \
+        "fstabgen -p" "$_FstabDevName" \
+        "fstabgen -L -p" "$_FstabDevLabel" \
+        "fstabgen -t PARTUUID -p" "$_FstabDevPtUUID" 2>${ANSWER}
 
     if [[ $(cat ${ANSWER}) != "" ]]; then
         if [[ $SYSTEM == "BIOS" ]] && [[ $(cat ${ANSWER}) == "fstabgen -t PARTUUID -p" ]]; then
@@ -905,10 +904,10 @@ generate_fstab() {
 
     # remove any zfs datasets that are mounted by zfs
     for MSOURCE in $(cat ${MOUNTPOINT}/etc/fstab | grep "^[a-z,A-Z]" | awk '{print $1}'); do
-    if [ $(zfs list -H -o mountpoint,name | grep "^/"  | awk '{print $2}'   | grep "^${MSOURCE}$") ]; then
-        sed -e "\|^${MSOURCE}[[:space:]]| s/^#*/#/" -i ${MOUNTPOINT}/etc/fstab
-    fi
-done
+        if [ $(zfs list -H -o mountpoint,name | grep "^/" | awk '{print $2}' | grep "^${MSOURCE}$") ]; then
+            sed -e "\|^${MSOURCE}[[:space:]]| s/^#*/#/" -i ${MOUNTPOINT}/etc/fstab
+        fi
+    done
 }
 
 # locale array generation code adapted from the Manjaro 0.8 installer
@@ -962,7 +961,7 @@ set_timezone() {
     SUBZONE=$(cat ${ANSWER})
 
     DIALOG " $_ConfBseTimeHC " --yesno "\n$_TimeZQ ${ZONE}/${SUBZONE}?\n " 0 0
-    if (( $? == 0 )); then
+    if (($? == 0)); then
         arch_chroot "ln -sf /usr/share/zoneinfo/${ZONE}/${SUBZONE} /etc/localtime" 2>$ERR
         check_for_error "$FUNCNAME ${ZONE}/${SUBZONE}" $?
         ini linux.zone "${ZONE}/${SUBZONE}"
@@ -973,11 +972,11 @@ set_timezone() {
 
 set_hw_clock() {
     DIALOG " $_ConfBseTimeHC " --menu "\n$_HwCBody\n " 0 0 2 \
-    "utc" "-" \
-    "localtime" "-" 2>${ANSWER}
+        "utc" "-" \
+        "localtime" "-" 2>${ANSWER}
 
     if [[ $(cat ${ANSWER}) != "" ]]; then
-        arch_chroot "hwclock --systohc --$(cat ${ANSWER})"  2>$ERR
+        arch_chroot "hwclock --systohc --$(cat ${ANSWER})" 2>$ERR
         check_for_error "$FUNCNAME" "$?"
         ini linux.time "$ANSWER"
     fi
@@ -988,7 +987,7 @@ set_hostname() {
 
     echo "$(cat ${ANSWER})" > ${MOUNTPOINT}/etc/hostname 2>$ERR
     echo -e "#<ip-address>\t<hostname.domain.org>\t<hostname>\n127.0.0.1\tlocalhost.localdomain\tlocalhost\t$(cat \
-      ${ANSWER})\n::1\tlocalhost.localdomain\tlocalhost\t$(cat ${ANSWER})" > ${MOUNTPOINT}/etc/hosts 2>$ERR
+        ${ANSWER})\n::1\tlocalhost.localdomain\tlocalhost\t$(cat ${ANSWER})" >${MOUNTPOINT}/etc/hosts 2>$ERR
     check_for_error "$FUNCNAME"
     ini linux.hostname "$ANSWER"
 }
@@ -996,11 +995,11 @@ set_hostname() {
 # Adapted and simplified from the Manjaro 0.8 and Antergos 2.0 installers
 set_root_password() {
     DIALOG " $_ConfUsrRoot " --clear --insecure --passwordbox "\n$_PassRtBody\n " 0 0 \
-      2> ${ANSWER} || return 0
+        2> ${ANSWER} || return 0
     PASSWD=$(cat ${ANSWER})
 
     DIALOG " $_ConfUsrRoot " --clear --insecure --passwordbox "\n$_PassReEntBody\n " 0 0 \
-      2> ${ANSWER} || return 0
+        2> ${ANSWER} || return 0
     PASSWD2=$(cat ${ANSWER})
 
     if [[ $PASSWD == $PASSWD2 ]]; then
@@ -1027,30 +1026,33 @@ create_new_user() {
 
     shell=""
     DIALOG " $_NUsrTitle " --radiolist "\n$_DefShell\n$_UseSpaceBar\n " 0 0 3 \
-      "zsh" "-" on \
-      "bash" "-" off \
-      "fish" "-" off 2>/tmp/.shell
+        "zsh" "-" on \
+        "bash" "-" off \
+        "fish" "-" off 2>/tmp/.shell
     shell_choice=$(cat /tmp/.shell)
 
     case ${shell_choice} in
-        "zsh") [[ ! -e /mnt/etc/skel/.zshrc ]] && basestrap ${MOUNTPOINT} manjaro-zsh-config
-            shell=/usr/bin/zsh
-            ;;
-        "fish") [[ ! -e /mnt/usr/bin/fish ]] && basestrap ${MOUNTPOINT} fish
-            shell=/usr/bin/fish
-            ;;
-        "bash") shell=/bin/bash
-            ;;
+    "zsh")
+        [[ ! -e /mnt/etc/skel/.zshrc ]] && basestrap ${MOUNTPOINT} manjaro-zsh-config
+        shell=/usr/bin/zsh
+        ;;
+    "fish")
+        [[ ! -e /mnt/usr/bin/fish ]] && basestrap ${MOUNTPOINT} fish
+        shell=/usr/bin/fish
+        ;;
+    "bash")
+        shell=/bin/bash
+        ;;
     esac
     check_for_error "default shell: [${shell}]"
 
     # Enter password. This step will only be reached where the loop has been skipped or broken.
     DIALOG " $_ConfUsrNew " --clear --insecure --passwordbox "\n$_PassNUsrBody $USER\n " 0 0 \
-      2> ${ANSWER} || return 0
+        2> ${ANSWER} || return 0
     PASSWD=$(cat ${ANSWER})
 
     DIALOG " $_ConfUsrNew " --clear --insecure --passwordbox "\n$_PassReEntBody\n " 0 0 \
-      2> ${ANSWER} || return 0
+        2> ${ANSWER} || return 0
     PASSWD2=$(cat ${ANSWER})
 
     # loop while passwords entered do not match.
@@ -1058,11 +1060,11 @@ create_new_user() {
         DIALOG " $_ErrTitle " --msgbox "\n$_PassErrBody\n " 0 0
 
         DIALOG " $_ConfUsrNew " --clear --insecure --passwordbox "\n$_PassNUsrBody $USER\n " 0 0 \
-          2> ${ANSWER} || return 0
+            2> ${ANSWER} || return 0
         PASSWD=$(cat ${ANSWER})
 
         DIALOG " $_ConfUsrNew " --clear --insecure --passwordbox "\n_PassReEntBody\n " 0 0 \
-          2> ${ANSWER} || return 0
+            2> ${ANSWER} || return 0
         PASSWD2=$(cat ${ANSWER})
     done
 

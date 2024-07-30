@@ -1,4 +1,4 @@
-# !/bin/bash
+#!/bin/bash
 #
 # Architect Installation Framework (2016-2017)
 #
@@ -15,32 +15,39 @@ advanced_menu() {
     while ((loopmenu)); do
         submenu 7
         DIALOG " $_InstAdvBase " --default-item ${HIGHLIGHT_SUB} \
-          --menu "\n " 0 0 7 \
-          "1" "$_InstDEGit" \
-          "2" "$_InstDE|>" \
-          "3" "$_InstDrvTitle|>" \
-          "4" "$_SecMenuTitle|>" \
-          "5" "Chroot into installation" \
-          "6" "$_InstMulCust" \
-          "7" "$_Back" 2>${ANSWER} || return 0
+            --menu "\n " 0 0 7 \
+            "1" "$_InstDEGit" \
+            "2" "$_InstDE|>" \
+            "3" "$_InstDrvTitle|>" \
+            "4" "$_SecMenuTitle|>" \
+            "5" "Chroot into installation" \
+            "6" "$_InstMulCust" \
+            "7" "$_Back" 2>${ANSWER} || return 0
         HIGHLIGHT_SUB=$(cat ${ANSWER})
 
         case $(cat ${ANSWER}) in
-            "1") check_base && install_manjaro_de_wm_git
-                ;;
-            "2") check_base && install_vanilla_de_wm
-                ;;
-            "3") check_base && install_drivers_menu
-                ;;
-            "4") check_base && security_menu
-                ;;
-            "5") check_base && chroot_interactive
-                ;;
-            "6") install_cust_pkgs
-                ;;
-            *) loopmenu=0
-                return 0
-                ;;
+        "1")
+            check_base && install_manjaro_de_wm_git
+            ;;
+        "2")
+            check_base && install_vanilla_de_wm
+            ;;
+        "3")
+            check_base && install_drivers_menu
+            ;;
+        "4")
+            check_base && security_menu
+            ;;
+        "5")
+            check_base && chroot_interactive
+            ;;
+        "6")
+            install_cust_pkgs
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -52,30 +59,30 @@ install_cust_pkgs() {
     clear
     # If at least one package, install.
     if [[ $(cat ${PACKAGES}) != "" ]]; then
-            if $hostcache; then
-              basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
-            else
-              basestrap -c ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
-            fi
-            check_for_error "$FUNCNAME $(cat ${PACKAGES})" "$?"
+        if $hostcache; then
+            basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
+        else
+            basestrap -c ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
+        fi
+        check_for_error "$FUNCNAME $(cat ${PACKAGES})" "$?"
     fi
 }
 
-rm_pgs(){
-  manjaro-chroot /mnt "pacman -Qq" | fzf -m -e --header="$_RmPkgsMsg" --prompt="$_RmPkgsPrmpt > " --reverse > /tmp/.to_be_removed || return 0
+rm_pgs() {
+    manjaro-chroot /mnt "pacman -Qq" | fzf -m -e --header="$_RmPkgsMsg" --prompt="$_RmPkgsPrmpt > " --reverse >/tmp/.to_be_removed || return 0
 
     if [[ $(cat /tmp/.to_be_removed) != "" ]]; then
-            arch_chroot "pacman -Rsn $(cat /tmp/.to_be_removed)" 2>$ERR
-            check_for_error "$FUNCNAME $(cat /tmp/.to_be_removed)" "$?"
+        arch_chroot "pacman -Rsn $(cat /tmp/.to_be_removed)" 2>$ERR
+        check_for_error "$FUNCNAME $(cat /tmp/.to_be_removed)" "$?"
     fi
 }
 
 chroot_interactive() {
 
-DIALOG " $_EnterChroot " --infobox "$_ChrootReturn" 0 0
-echo ""
-echo ""
-arch_chroot bash
+    DIALOG " $_EnterChroot " --infobox "$_ChrootReturn" 0 0
+    echo ""
+    echo ""
+    arch_chroot bash
 }
 
 install_manjaro_de_wm_git() {
@@ -108,29 +115,35 @@ install_vanilla_de_wm() {
     while ((loopmenu)); do
         ssubmenu 7
         DIALOG " $_InstGrMenuTitle " --default-item ${HIGHLIGHT_SSUB} \
-          --menu "\n$_InstGrMenuBody\n " 0 0 6 \
-          "1" "$_InstGrMenuDS" \
-          "2" "$_InstGrDE" \
-          "3" "$_InstGrMenuDM" \
-          "4" "$_InstNMMenuTitle|>" \
-          "5" "$_InstMultMenuTitle|>" \
-          "6" "$_Back" 2>${ANSWER}
+            --menu "\n$_InstGrMenuBody\n " 0 0 6 \
+            "1" "$_InstGrMenuDS" \
+            "2" "$_InstGrDE" \
+            "3" "$_InstGrMenuDM" \
+            "4" "$_InstNMMenuTitle|>" \
+            "5" "$_InstMultMenuTitle|>" \
+            "6" "$_Back" 2>${ANSWER}
         HIGHLIGHT_SSUB=$(cat ${ANSWER})
 
         case $(cat ${ANSWER}) in
-            "1") install_xorg_input
-                 ;;
-            "2") install_de_wm
-                 ;;
-            "3") install_dm
-                 ;;
-            "4") install_network_menu
-                 ;;
-            "5") install_multimedia_menu
-                 ;;
-            *) loopmenu=0
-                return 0
-                 ;;
+        "1")
+            install_xorg_input
+            ;;
+        "2")
+            install_de_wm
+            ;;
+        "3")
+            install_dm
+            ;;
+        "4")
+            install_network_menu
+            ;;
+        "5")
+            install_multimedia_menu
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -140,14 +153,14 @@ install_xorg_input() {
     echo "" > ${PACKAGES}
 
     DIALOG " $_InstGrMenuDS " --checklist "\n$_InstGrMenuDSBody\n\n$_UseSpaceBar\n " 0 0 11 \
-      "wayland" "-" off \
-      "xorg-server" "-" on \
-      "xorg-server-common" "-" off \
-      "xorg-xinit" "-" on \
-      "xorg-server-xwayland" "-" off \
-      "xf86-input-evdev" "-" off \
-      "xf86-input-libinput" "-" on \
-      "xf86-input-synaptics" "-" off 2>${PACKAGES}
+        "wayland" "-" off \
+        "xorg-server" "-" on \
+        "xorg-server-common" "-" off \
+        "xorg-xinit" "-" on \
+        "xorg-server-xwayland" "-" off \
+        "xf86-input-evdev" "-" off \
+        "xf86-input-libinput" "-" on \
+        "xf86-input-synaptics" "-" off 2>${PACKAGES}
 
     clear
     # If at least one package, install.
@@ -175,42 +188,42 @@ install_de_wm() {
 
     # DE/WM Menu
     DIALOG " $_InstDETitle " --checklist "\n$_InstDEBody\n\n$_UseSpaceBar\n " 0 0 13 \
-      "awesome + vicious" "-" off \
-      "budgie-desktop" "-" off \
-      "cinnamon" "-" off \
-      "deepin" "-" off \
-      "deepin-extra" "-" off \
-      "enlightenment + terminology" "-" off \
-      "fluxbox + fbnews" "-" off \
-      "gnome" "-" off \
-      "gnome-extra" "-" off \
-      "gnome-shell" "-" off \
-      "i3-wm + i3lock + i3status" "-" off \
-      "icewm + icewm-themes" "-" off \
-      "jwm" "-" off \
-      "kde-applications" "-" off \
-      "lxde" "-" off \
-      "lxqt + oxygen-icons" "-" off \
-      "mate" "-" off \
-      "mate-extra" "-" off \
-      "mate-extra-gtk3" "-" off \
-      "mate-gtk3" "-" off \
-      "openbox + openbox-themes" "-" off \
-      "pekwm + pekwm-themes" "-" off \
-      "plasma" "-" off \
-      "plasma-desktop" "-" off \
-      "windowmaker" "-" off \
-      "xfce4" "-" off \
-      "xfce4-goodies" "-" off 2>${PACKAGES}
+        "awesome + vicious" "-" off \
+        "budgie-desktop" "-" off \
+        "cinnamon" "-" off \
+        "deepin" "-" off \
+        "deepin-extra" "-" off \
+        "enlightenment + terminology" "-" off \
+        "fluxbox + fbnews" "-" off \
+        "gnome" "-" off \
+        "gnome-extra" "-" off \
+        "gnome-shell" "-" off \
+        "i3-wm + i3lock + i3status" "-" off \
+        "icewm + icewm-themes" "-" off \
+        "jwm" "-" off \
+        "kde-applications" "-" off \
+        "lxde" "-" off \
+        "lxqt + oxygen-icons" "-" off \
+        "mate" "-" off \
+        "mate-extra" "-" off \
+        "mate-extra-gtk3" "-" off \
+        "mate-gtk3" "-" off \
+        "openbox + openbox-themes" "-" off \
+        "pekwm + pekwm-themes" "-" off \
+        "plasma" "-" off \
+        "plasma-desktop" "-" off \
+        "windowmaker" "-" off \
+        "xfce4" "-" off \
+        "xfce4-goodies" "-" off 2>${PACKAGES}
 
     # If something has been selected, install
     if [[ $(cat ${PACKAGES}) != "" ]]; then
         clear
         sed -i 's/+\|\"//g' ${PACKAGES}
         if $hostcache; then
-          basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
+            basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
         else
-          basestrap -c ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
+            basestrap -c ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
         fi
         check_for_error "${FUNCNAME}: ${PACKAGES}" "$?"
 
@@ -219,27 +232,27 @@ install_de_wm() {
 
         # Offer to install various "common" packages.
         DIALOG " $_InstComTitle " --checklist "\n$_InstComBody\n\n$_UseSpaceBar\n " 0 50 14 \
-          "bash-completion" "-" on \
-          "gnome-icon-theme" "-" on \
-          "gnome-keyring" "-" on \
-          "gvfs" "-" on \
-          "gvfs-afc" "-" on \
-          "gvfs-smb" "-" on \
-          "polkit" "-" on \
-          "ntfs-3g" "-" on \
-          "ttf-dejavu" "-" on \
-          "xdg-user-dirs" "-" on \
-          "xdg-utils" "-" on \
-          "xterm" "-" on 2>${PACKAGES}
+            "bash-completion" "-" on \
+            "gnome-icon-theme" "-" on \
+            "gnome-keyring" "-" on \
+            "gvfs" "-" on \
+            "gvfs-afc" "-" on \
+            "gvfs-smb" "-" on \
+            "polkit" "-" on \
+            "ntfs-3g" "-" on \
+            "ttf-dejavu" "-" on \
+            "xdg-user-dirs" "-" on \
+            "xdg-utils" "-" on \
+            "xterm" "-" on 2>${PACKAGES}
 
         # If at least one package, install.
         if [[ $(cat ${PACKAGES}) != "" ]]; then
             clear
 
             if $hostcache; then
-              basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
+                basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
             else
-              basestrap -c ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
+                basestrap -c ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
             fi
             check_for_error "basestrap ${MOUNTPOINT} $(cat ${PACKAGES})" "$?"
         fi
@@ -262,7 +275,7 @@ install_dm() {
         done
 
         DIALOG " $_DmChTitle " --menu "\n$_AlreadyInst$DM_INST\n\n$_DmChBody\n " 0 0 4 \
-          ${DM_LIST} 2>${PACKAGES}
+            ${DM_LIST} 2>${PACKAGES}
         clear
         # If a selection has been made, act
         if [[ $(cat ${PACKAGES}) != "" ]]; then
@@ -318,30 +331,34 @@ install_network_menu() {
 
         submenu 5
         DIALOG " $_InstNMMenuTitle " --default-item ${HIGHLIGHT_SUB} --menu "\n$_InstNMMenuBody\n " 0 0 5 \
-          "1" "$_SeeWirelessDev" \
-          "2" "$_InstNMMenuPkg" \
-          "3" "$_InstNMMenuNM" \
-          "4" "$_InstNMMenuCups" \
-          "5" "$_Back" 2>${ANSWER}
+            "1" "$_SeeWirelessDev" \
+            "2" "$_InstNMMenuPkg" \
+            "3" "$_InstNMMenuNM" \
+            "4" "$_InstNMMenuCups" \
+            "5" "$_Back" 2>${ANSWER}
 
         case $(cat ${ANSWER}) in
-            "1") # Identify the Wireless Device
-                lspci -k | grep -i -A 2 "network controller" > /tmp/.wireless
-                if [[ $(cat /tmp/.wireless) != "" ]]; then
-                    DIALOG " $_WirelessShowTitle " --textbox /tmp/.wireless 0 0
-                else
-                    DIALOG " $_WirelessShowTitle " --msgbox "\n$_WirelessErrBody\n " 7 30
-                fi
-                ;;
-            "2") install_wireless_packages
-                ;;
-            "3") install_nm
-                ;;
-            "4") install_cups
-                ;;
-            *) loopmenu=0
-                return 0
-                ;;
+        "1") # Identify the Wireless Device
+            lspci -k | grep -i -A 2 "network controller" > /tmp/.wireless
+            if [[ $(cat /tmp/.wireless) != "" ]]; then
+                DIALOG " $_WirelessShowTitle " --textbox /tmp/.wireless 0 0
+            else
+                DIALOG " $_WirelessShowTitle " --msgbox "\n$_WirelessErrBody\n " 7 30
+            fi
+            ;;
+        "2")
+            install_wireless_packages
+            ;;
+        "3")
+            install_nm
+            ;;
+        "4")
+            install_cups
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
@@ -359,15 +376,15 @@ install_wireless_packages() {
     [[ $(lspci | grep -i "Network Controller") == "" ]] && WIRELESS_PACKAGES=$(echo $WIRELESS_PACKAGES | sed "s/ on/ off/g")
 
     DIALOG " $_InstNMMenuPkg " --checklist "\n$_InstNMMenuPkgBody\n\n$_UseSpaceBar\n " 0 0 13 \
-      $WIRELESS_PACKAGES \
-      "ufw" "-" off \
-      "gufw" "-" off \
-      "ntp" "-" off \
-      "b43-fwcutter" "Broadcom 802.11b/g/n" off \
-      "bluez-firmware" "Broadcom BCM203x / STLC2300 Bluetooth" off \
-      "ipw2100-fw" "Intel PRO/Wireless 2100" off \
-      "ipw2200-fw" "Intel PRO/Wireless 2200" off \
-      "zd1211-firmware" "ZyDAS ZD1211(b) 802.11a/b/g USB WLAN" off 2>${PACKAGES}
+        $WIRELESS_PACKAGES \
+        "ufw" "-" off \
+        "gufw" "-" off \
+        "ntp" "-" off \
+        "b43-fwcutter" "Broadcom 802.11b/g/n" off \
+        "bluez-firmware" "Broadcom BCM203x / STLC2300 Bluetooth" off \
+        "ipw2100-fw" "Intel PRO/Wireless 2100" off \
+        "ipw2200-fw" "Intel PRO/Wireless 2200" off \
+        "zd1211-firmware" "ZyDAS ZD1211(b) 802.11a/b/g USB WLAN" off 2>${PACKAGES}
 
     if [[ $(cat ${PACKAGES}) != "" ]]; then
         clear
@@ -395,7 +412,7 @@ install_nm() {
         NM_LIST=$(echo $NM_LIST | sed "s/netctl CLI//")
 
         DIALOG " $_InstNMTitle " --menu "\n$_AlreadyInst $NM_INST\n$_InstNMBody\n " 0 0 4 \
-          ${NM_LIST} 2> ${PACKAGES}
+            ${NM_LIST} 2> ${PACKAGES}
         clear
 
         # If a selection has been made, act
@@ -447,29 +464,29 @@ enable_nm() {
 
 install_cups() {
     DIALOG " $_InstNMMenuCups " --checklist "\n$_InstCupsBody\n\n$_UseSpaceBar\n " 0 0 5 \
-      "cups" "-" on \
-      "cups-pdf" "-" off \
-      "ghostscript" "-" on \
-      "gsfonts" "-" on \
-      "samba" "-" off 2>${PACKAGES}
+        "cups" "-" on \
+        "cups-pdf" "-" off \
+        "ghostscript" "-" on \
+        "gsfonts" "-" on \
+        "samba" "-" off 2>${PACKAGES}
 
     if [[ $(cat ${PACKAGES}) != "" ]]; then
         clear
         basestrap ${MOUNTPOINT} $(cat ${PACKAGES}) 2>$ERR
         check_for_error "$FUNCNAME" $?
 
-    if [[ $(cat ${PACKAGES} | grep "cups") != "" ]]; then
-        DIALOG " $_InstNMMenuCups " --yesno "\n$_InstCupsQ\n " 0 0
-        if [[ $? -eq 0 ]]; then
-            # Add openrc support. If openrcbase was installed, the file /mnt/.openrc should exist.
-            if [[ -e /mnt/.openrc ]]; then
-                arch_chroot "rc-update add cupsd default" 2>$ERR
-            else
-                arch_chroot "systemctl enable org.cups.cupsd.service" 2>$ERR
-            fi
-            check_for_error "enable cups" $?
-            DIALOG " $_InstNMMenuCups " --infobox "\n$_Done!\n " 0 0
-            sleep 2
+        if [[ $(cat ${PACKAGES} | grep "cups") != "" ]]; then
+            DIALOG " $_InstNMMenuCups " --yesno "\n$_InstCupsQ\n " 0 0
+            if [[ $? -eq 0 ]]; then
+                # Add openrc support. If openrcbase was installed, the file /mnt/.openrc should exist.
+                if [[ -e /mnt/.openrc ]]; then
+                    arch_chroot "rc-update add cupsd default" 2>$ERR
+                else
+                    arch_chroot "systemctl enable org.cups.cupsd.service" 2>$ERR
+                fi
+                check_for_error "enable cups" $?
+                DIALOG " $_InstNMMenuCups " --infobox "\n$_Done!\n " 0 0
+                sleep 2
             fi
         fi
     fi
@@ -482,21 +499,25 @@ install_multimedia_menu() {
 
         submenu 4
         DIALOG " $_InstMultMenuTitle " --default-item ${HIGHLIGHT_SUB} --menu "\n$_InstMultMenuBody\n " 0 0 4 \
-          "1" "$_InstMulSnd" \
-          "2" "$_InstMulCodec" \
-          "3" "$_InstMulAcc" \
-          "4" "$_Back" 2>${ANSWER}
+            "1" "$_InstMulSnd" \
+            "2" "$_InstMulCodec" \
+            "3" "$_InstMulAcc" \
+            "4" "$_Back" 2>${ANSWER}
 
         HIGHLIGHT_SUB=$(cat ${ANSWER})
         case $(cat ${ANSWER}) in
-            "1") install_alsa_pulse
-                ;;
-            "2") install_codecs
-                ;;
-            "3") install_acc_menu
-                ;;
-            *) loopmenu=0
-                ;;
+        "1")
+            install_alsa_pulse
+            ;;
+        "2")
+            install_codecs
+            ;;
+        "3")
+            install_acc_menu
+            ;;
+        *)
+            loopmenu=0
+            ;;
         esac
     done
 }
@@ -520,12 +541,12 @@ install_alsa_pulse() {
     done
 
     DIALOG " $_InstMulSnd " --checklist "\n$_InstMulSndBody\n\n$_UseSpaceBar\n " 0 0 6 \
-      $ALSA "pulseaudio" "-" off $PULSE_EXTRA \
-      "paprefs" "pulseaudio GUI" off \
-      "pavucontrol" "pulseaudio GUI" off \
-      "ponymix" "pulseaudio CLI" off \
-      "volumeicon" "ALSA GUI" off \
-      "volwheel" "ASLA GUI" off 2>${PACKAGES}
+        $ALSA "pulseaudio" "-" off $PULSE_EXTRA \
+        "paprefs" "pulseaudio GUI" off \
+        "pavucontrol" "pulseaudio GUI" off \
+        "ponymix" "pulseaudio CLI" off \
+        "volumeicon" "ALSA GUI" off \
+        "volwheel" "ASLA GUI" off 2>${PACKAGES}
 
     clear
     # If at least one package, install.
@@ -546,7 +567,7 @@ install_codecs() {
     done
 
     DIALOG " $_InstMulCodec " --checklist "\n$_InstMulCodBody\n\n$_UseSpaceBar\n " 0 0 14 \
-    $GSTREAMER "xine-lib" "-" off 2>${PACKAGES}
+        $GSTREAMER "xine-lib" "-" off 2>${PACKAGES}
 
     clear
     # If at least one package, install.
@@ -561,21 +582,21 @@ install_acc_menu() {
     echo "" > ${PACKAGES}
 
     DIALOG " $_InstMulAcc " --checklist "\n$_InstMulAccBody\n " 0 0 15 \
-      "accerciser" "-" off \
-      "at-spi2-atk" "-" off \
-      "at-spi2-core" "-" off \
-      "brltty" "-" off \
-      "caribou" "-" off \
-      "dasher" "-" off \
-      "espeak" "-" off \
-      "espeakup" "-" off \
-      "festival" "-" off \
-      "java-access-bridge" "-" off \
-      "java-atk-wrapper" "-" off \
-      "julius" "-" off \
-      "orca" "-" off \
-      "qt-at-spi" "-" off \
-      "speech-dispatcher" "-" off 2>${PACKAGES}
+        "accerciser" "-" off \
+        "at-spi2-atk" "-" off \
+        "at-spi2-core" "-" off \
+        "brltty" "-" off \
+        "caribou" "-" off \
+        "dasher" "-" off \
+        "espeak" "-" off \
+        "espeakup" "-" off \
+        "festival" "-" off \
+        "java-access-bridge" "-" off \
+        "java-atk-wrapper" "-" off \
+        "julius" "-" off \
+        "orca" "-" off \
+        "qt-at-spi" "-" off \
+        "speech-dispatcher" "-" off 2>${PACKAGES}
 
     clear
     # If something has been selected, install
@@ -591,152 +612,165 @@ security_menu() {
         local PARENT="$FUNCNAME"
         ssubmenu 4
         DIALOG " $_SecMenuTitle " --default-item ${HIGHLIGHT_SSUB} --menu "\n$_SecMenuBody\n " 0 0 4 \
-          "1" "$_SecJournTitle" \
-          "2" "$_SecCoreTitle" \
-          "3" "$_SecKernTitle " \
-          "4" "$_Back" 2>${ANSWER}
+            "1" "$_SecJournTitle" \
+            "2" "$_SecCoreTitle" \
+            "3" "$_SecKernTitle " \
+            "4" "$_Back" 2>${ANSWER}
         HIGHLIGHT_SSUB=$(cat ${ANSWER})
 
         case $(cat ${ANSWER}) in
-            # systemd-journald
-            "1") DIALOG " $_SecJournTitle " --menu "\n$_SecJournBody\n " 0 0 7 \
-                   "$_Edit" "/etc/systemd/journald.conf" \
-                   "10M" "SystemMaxUse=10M" \
-                   "20M" "SystemMaxUse=20M" \
-                   "50M" "SystemMaxUse=50M" \
-                   "100M" "SystemMaxUse=100M" \
-                   "200M" "SystemMaxUse=200M" \
-                   "$_Disable" "Storage=none" 2>${ANSWER}
+        # systemd-journald
+        "1")
+            DIALOG " $_SecJournTitle " --menu "\n$_SecJournBody\n " 0 0 7 \
+                "$_Edit" "/etc/systemd/journald.conf" \
+                "10M" "SystemMaxUse=10M" \
+                "20M" "SystemMaxUse=20M" \
+                "50M" "SystemMaxUse=50M" \
+                "100M" "SystemMaxUse=100M" \
+                "200M" "SystemMaxUse=200M" \
+                "$_Disable" "Storage=none" 2>${ANSWER}
 
-                 if [[ $(cat ${ANSWER}) != "" ]]; then
-                     if [[ $(cat ${ANSWER}) == "$_Disable" ]]; then
-                         sed -i "s/#Storage.*\|Storage.*/Storage=none/g" ${MOUNTPOINT}/etc/systemd/journald.conf
-                         sed -i "s/SystemMaxUse.*/#&/g" ${MOUNTPOINT}/etc/systemd/journald.conf
-                         DIALOG " $_SecJournTitle " --infobox "\n$_Done!\n " 0 0
-                         sleep 2
-                     elif [[ $(cat ${ANSWER}) == "$_Edit" ]]; then
-                         nano ${MOUNTPOINT}/etc/systemd/journald.conf
-                     else
-                         sed -i "s/#SystemMaxUse.*\|SystemMaxUse.*/SystemMaxUse=$(cat ${ANSWER})/g" ${MOUNTPOINT}/etc/systemd/journald.conf
-                         sed -i "s/Storage.*/#&/g" ${MOUNTPOINT}/etc/systemd/journald.conf
-                         DIALOG " $_SecJournTitle " --infobox "\n$_Done!\n " 0 0
-                         sleep 2
-                     fi
-                 fi
-                 ;;
+            if [[ $(cat ${ANSWER}) != "" ]]; then
+                if [[ $(cat ${ANSWER}) == "$_Disable" ]]; then
+                    sed -i "s/#Storage.*\|Storage.*/Storage=none/g" ${MOUNTPOINT}/etc/systemd/journald.conf
+                    sed -i "s/SystemMaxUse.*/#&/g" ${MOUNTPOINT}/etc/systemd/journald.conf
+                    DIALOG " $_SecJournTitle " --infobox "\n$_Done!\n " 0 0
+                    sleep 2
+                elif [[ $(cat ${ANSWER}) == "$_Edit" ]]; then
+                    nano ${MOUNTPOINT}/etc/systemd/journald.conf
+                else
+                    sed -i "s/#SystemMaxUse.*\|SystemMaxUse.*/SystemMaxUse=$(cat ${ANSWER})/g" ${MOUNTPOINT}/etc/systemd/journald.conf
+                    sed -i "s/Storage.*/#&/g" ${MOUNTPOINT}/etc/systemd/journald.conf
+                    DIALOG " $_SecJournTitle " --infobox "\n$_Done!\n " 0 0
+                    sleep 2
+                fi
+            fi
+            ;;
             # core dump
-            "2") DIALOG " $_SecCoreTitle " --menu "\n$_SecCoreBody\n " 0 0 2 \
-                 "$_Disable" "Storage=none" \
-                 "$_Edit" "/etc/systemd/coredump.conf" 2>${ANSWER}
+        "2")
+            DIALOG " $_SecCoreTitle " --menu "\n$_SecCoreBody\n " 0 0 2 \
+                "$_Disable" "Storage=none" \
+                "$_Edit" "/etc/systemd/coredump.conf" 2>${ANSWER}
 
-                 if [[ $(cat ${ANSWER}) == "$_Disable" ]]; then
-                     sed -i "s/#Storage.*\|Storage.*/Storage=none/g" ${MOUNTPOINT}/etc/systemd/coredump.conf
-                     DIALOG " $_SecCoreTitle " --infobox "\n$_Done!\n " 0 0
-                     sleep 2
-                 elif [[ $(cat ${ANSWER}) == "$_Edit" ]]; then
-                     nano ${MOUNTPOINT}/etc/systemd/coredump.conf
-                 fi
-                 ;;
+            if [[ $(cat ${ANSWER}) == "$_Disable" ]]; then
+                sed -i "s/#Storage.*\|Storage.*/Storage=none/g" ${MOUNTPOINT}/etc/systemd/coredump.conf
+                DIALOG " $_SecCoreTitle " --infobox "\n$_Done!\n " 0 0
+                sleep 2
+            elif [[ $(cat ${ANSWER}) == "$_Edit" ]]; then
+                nano ${MOUNTPOINT}/etc/systemd/coredump.conf
+            fi
+            ;;
             # Kernel log access
-            "3") DIALOG " $_SecKernTitle " --menu "\n$_SecKernBody\n " 0 0 2 \
-                 "$_Disable" "kernel.dmesg_restrict = 1" \
-                 "$_Edit" "/etc/systemd/coredump.conf.d/custom.conf" 2>${ANSWER}
+        "3")
+            DIALOG " $_SecKernTitle " --menu "\n$_SecKernBody\n " 0 0 2 \
+                "$_Disable" "kernel.dmesg_restrict = 1" \
+                "$_Edit" "/etc/systemd/coredump.conf.d/custom.conf" 2>${ANSWER}
 
-                  case $(cat ${ANSWER}) in
-                      "$_Disable") echo "kernel.dmesg_restrict = 1" > ${MOUNTPOINT}/etc/sysctl.d/50-dmesg-restrict.conf
-                                   DIALOG " $_SecKernTitle " --infobox "\n$_Done!\n " 0 0
-                                   sleep 2 ;;
-                      "$_Edit") [[ -e ${MOUNTPOINT}/etc/sysctl.d/50-dmesg-restrict.conf ]] && nano ${MOUNTPOINT}/etc/sysctl.d/50-dmesg-restrict.conf || \
-                                  DIALOG " $_SeeConfErrTitle " --msgbox "\n$_SeeConfErrBody1\n " 0 0 ;;
-                  esac
-                 ;;
-            *) loopmenu=0
-                return 0
-                 ;;
+            case $(cat ${ANSWER}) in
+            "$_Disable")
+                echo "kernel.dmesg_restrict = 1" >${MOUNTPOINT}/etc/sysctl.d/50-dmesg-restrict.conf
+                DIALOG " $_SecKernTitle " --infobox "\n$_Done!\n " 0 0
+                sleep 2
+                ;;
+            "$_Edit") [[ -e ${MOUNTPOINT}/etc/sysctl.d/50-dmesg-restrict.conf ]] && nano ${MOUNTPOINT}/etc/sysctl.d/50-dmesg-restrict.conf ||
+                DIALOG " $_SeeConfErrTitle " --msgbox "\n$_SeeConfErrBody1\n " 0 0 ;;
+            esac
+            ;;
+        *)
+            loopmenu=0
+            return 0
+            ;;
         esac
     done
 }
 
 enable_console_logging() {
-  echo "ForwardToConsole=yes
+    echo "ForwardToConsole=yes
 TTYPath=/dev/tty12" >> /mnt/etc/systemd/jounald.conf
-  sed -i '/MaxLevelConsole/ s/#//' /mnt/etc/systemd/journald.conf
+    sed -i '/MaxLevelConsole/ s/#//' /mnt/etc/systemd/journald.conf
 }
 
 enable_hibernation() {
-if DIALOG " Hibernation setup " --yesno "\nAre you sure you want to enable hibernation automatically? \n " 0 0; then
-  if ! [[ -e /mnt/etc/fstab ]]; then
-    generate_fstab
-  fi
-  basestrap ${MOUNTPOINT} hibernator
-  arch_chroot "hibernator" 2>$ERR
-  check_for_error "Running hibernator" $?
-  [[ $? == 0 ]] && DIALOG " Hibernation setup " --infobox "\nHibernator was successfully run \n " 0 0
-else
-  return 0
-fi
+    if DIALOG " Hibernation setup " --yesno "\nAre you sure you want to enable hibernation automatically? \n " 0 0; then
+        if ! [[ -e /mnt/etc/fstab ]]; then
+            generate_fstab
+        fi
+        basestrap ${MOUNTPOINT} hibernator
+        arch_chroot "hibernator" 2>$ERR
+        check_for_error "Running hibernator" $?
+        [[ $? == 0 ]] && DIALOG " Hibernation setup " --infobox "\nHibernator was successfully run \n " 0 0
+    else
+        return 0
+    fi
 }
 
 enable_autologin() {
-  dm=$(file /mnt/etc/systemd/system/display-manager.service 2>/dev/null | awk -F'/' '{print $NF}' | cut -d. -f1)
-  [[ -z $dm ]] && dm=xlogin
-  if DIALOG " Autologin setup " --yesno "\nThis option enables autologin using $dm.\n\nProceed? \n " 0 0; then
-      #detect displaymanager
-      if [[ $(echo /mnt/home/* | xargs -n1 | wc -l) == 1 ]]; then
-        autologin_user=$(echo /mnt/home/* | cut -d/ -f4)
-      else
-        autologin_user=$(echo /mnt/home/* | cut -d/ -f4 | fzf --reverse --prompt="user> " --header="Choose the user to automatically log in")
-      fi
-      #enable autologin
-      case "$(echo $dm)" in
-        gdm)      sed -i "s/^AutomaticLogin=*/AutomaticLogin=$autologin_user/g" /mnt/etc/gdm/custom.conf
-                  sed -i 's/^AutomaticLoginEnable=*/AutomaticLoginEnable=true/g' /mnt/etc/gdm/custom.conf
-                  sed -i 's/^TimedLoginEnable=*/TimedLoginEnable=true/g' /mnt/etc/gdm/custom.conf
-                  sed -i 's/^TimedLogin=*/TimedLoginEnable=$autologin_user/g' /mnt/etc/gdm/custom.conf
-                  sed -i 's/^TimedLoginDelay=*/TimedLoginDelay=0/g' /mnt/etc/gdm/custom.conf
+    dm=$(file /mnt/etc/systemd/system/display-manager.service 2>/dev/null | awk -F'/' '{print $NF}' | cut -d. -f1)
+    [[ -z $dm ]] && dm=xlogin
+    if DIALOG " Autologin setup " --yesno "\nThis option enables autologin using $dm.\n\nProceed? \n " 0 0; then
+        #detect displaymanager
+        if [[ $(echo /mnt/home/* | xargs -n1 | wc -l) == 1 ]]; then
+            autologin_user=$(echo /mnt/home/* | cut -d/ -f4)
+        else
+            autologin_user=$(echo /mnt/home/* | cut -d/ -f4 | fzf --reverse --prompt="user> " --header="Choose the user to automatically log in")
+        fi
+        #enable autologin
+        case "$(echo $dm)" in
+        gdm)
+            sed -i "s/^AutomaticLogin=*/AutomaticLogin=$autologin_user/g" /mnt/etc/gdm/custom.conf
+            sed -i 's/^AutomaticLoginEnable=*/AutomaticLoginEnable=true/g' /mnt/etc/gdm/custom.conf
+            sed -i 's/^TimedLoginEnable=*/TimedLoginEnable=true/g' /mnt/etc/gdm/custom.conf
+            sed -i 's/^TimedLogin=*/TimedLoginEnable=$autologin_user/g' /mnt/etc/gdm/custom.conf
+            sed -i 's/^TimedLoginDelay=*/TimedLoginDelay=0/g' /mnt/etc/gdm/custom.conf
             ;;
-        lightdm)  sed -i "s/^#autologin-user=/autologin-user=$autologin_user/" /mnt/etc/lightdm/lightdm.conf
-                  sed -i 's/^#autologin-user-timeout=0/autologin-user-timeout=0/' /mnt/etc/lightdm/lightdm.conf
-                  arch_chroot "groupadd -r autologin"
-                  arch_chroot "gpasswd -a $autologin_user autologin"
+        lightdm)
+            sed -i "s/^#autologin-user=/autologin-user=$autologin_user/" /mnt/etc/lightdm/lightdm.conf
+            sed -i 's/^#autologin-user-timeout=0/autologin-user-timeout=0/' /mnt/etc/lightdm/lightdm.conf
+            arch_chroot "groupadd -r autologin"
+            arch_chroot "gpasswd -a $autologin_user autologin"
             ;;
-        sddm)     xsession=$(echo /mnt/usr/share/xsessions/* | xargs -n1 | head -n1 | rev | cut -d'/' -f 1 | rev)
-                  [[ -e /mnt/etc/sddm.conf ]] || arch_chroot "sddm --example-config > /etc/sddm.conf"
-                  sed -i "s/^User=/User=$autologin_user/g" /mnt/etc/sddm.conf
-                  sed -i "s~^Session=~Session=$xsession~g" /mnt/etc/sddm.conf
+        sddm)
+            xsession=$(echo /mnt/usr/share/xsessions/* | xargs -n1 | head -n1 | rev | cut -d'/' -f 1 | rev)
+            [[ -e /mnt/etc/sddm.conf ]] || arch_chroot "sddm --example-config > /etc/sddm.conf"
+            sed -i "s/^User=/User=$autologin_user/g" /mnt/etc/sddm.conf
+            sed -i "s~^Session=~Session=$xsession~g" /mnt/etc/sddm.conf
             ;;
-        lxdm)     sed -i "s/^# autologin=dgod/autologin=$autologin_user/g" /mnt/etc/lxdm/lxdm.conf
+        lxdm)
+            sed -i "s/^# autologin=dgod/autologin=$autologin_user/g" /mnt/etc/lxdm/lxdm.conf
             ;;
-        *)        basestrap ${MOUNTPOINT} "xlogin"
-                  arch_chroot "systemctl enable xlogin@${autologin_user}"
+        *)
+            basestrap ${MOUNTPOINT} "xlogin"
+            arch_chroot "systemctl enable xlogin@${autologin_user}"
             ;;
-      esac
-fi
+        esac
+    fi
 }
 
 set_schedulers() {
-  [[ -e /mnt/etc/udev/rules.d/60-ioscheduler.rules ]] ||  \
-  echo '# set scheduler for NVMe
+    if [[ -e /mnt/etc/udev/rules.d/60-ioscheduler.rules ]]; then
+        echo '# set scheduler for NVMe
 ACTION=="add|change", KERNEL=="nvme[0-9]n[0-9]", ATTR{queue/scheduler}="none"
 # set scheduler for SSD and eMMC
 ACTION=="add|change", KERNEL=="sd[a-z]|mmcblk[0-9]*", ATTR{queue/rotational}=="0", ATTR{queue/scheduler}="mq-deadline"
 # set scheduler for rotating disks
-ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"' > /mnt/etc/udev/rules.d/60-ioscheduler.rules
-  nano /mnt/etc/udev/rules.d/60-ioscheduler.rules
+ACTION=="add|change", KERNEL=="sd[a-z]", ATTR{queue/rotational}=="1", ATTR{queue/scheduler}="bfq"' >/mnt/etc/udev/rules.d/60-ioscheduler.rules
+    fi
+    nano /mnt/etc/udev/rules.d/60-ioscheduler.rules
 }
 
 set_swappiness() {
-  [[ -e /mnt/etc/sysctl.d/99-sysctl.conf ]] ||  \
-  echo 'vm.swappiness = 10
+    if [[ -e /mnt/etc/sysctl.d/99-sysctl.conf ]]; then
+        echo 'vm.swappiness = 10
 vm.vfs_cache_pressure = 50
 #vm.dirty_ratio = 3' > /mnt/etc/sysctl.d/99-sysctl.conf
-  nano /mnt/etc/sysctl.d/99-sysctl.conf
+    fi
+    nano /mnt/etc/sysctl.d/99-sysctl.conf
 }
 
 preloader() {
-  if DIALOG " Preload setup " --yesno "\n Enabling preload loads often used applications to ram in advance in order to start them up more quickly. \n\nProceed? \n " 0 0; then
-    basestrap ${MOUNTPOINT} "preload"
-    arch_chroot "systemctl enable preload"
-  fi
+    if DIALOG " Preload setup " --yesno "\n Enabling preload loads often used applications to ram in advance in order to start them up more quickly. \n\nProceed? \n " 0 0; then
+        basestrap ${MOUNTPOINT} "preload"
+        arch_chroot "systemctl enable preload"
+    fi
 
 }
